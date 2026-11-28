@@ -1,5 +1,5 @@
 /**
- * Logo 3D cromada da seção Sobre (three.js).
+ * Logo 3D prateada da seção Sobre (three.js).
  * Espera o React criar #about-logo, monta um canvas transparente sobre o fundo
  * branco e gira a espiral devagar, inclinando com o mouse.
  * Só renderiza enquanto a seção está visível; sem animação com prefers-reduced-motion.
@@ -57,19 +57,22 @@ if (renderer) {
   tilt.add(spin);
   scene.add(tilt);
 
-  const gltf = await new GLTFLoader().loadAsync('vini-logo-cromado.glb');
+  const gltf = await new GLTFLoader().loadAsync('vini-logo-prata.glb');
   gltf.scene.traverse(o => {
     if (!o.isMesh) return;
-    // O modelo não traz normais: lateral lisa, aresta viva na frente
-    o.geometry = toCreasedNormals(o.geometry, Math.PI / 6);
+    // Usa as normais do modelo; se faltarem, calcula (lateral lisa, aresta viva)
+    if (!o.geometry.getAttribute('normal')) o.geometry = toCreasedNormals(o.geometry, Math.PI / 6);
+    // Prata: mantém cor, metal e rugosidade do arquivo, só reforça os reflexos
+    const src = o.material;
     o.material = new THREE.MeshPhysicalMaterial({
-      color: 0xf7f7fa,
-      metalness: 1,
-      roughness: 0.08,
-      clearcoat: 0.6,
-      clearcoatRoughness: 0.08,
+      color: src.color ? src.color.clone() : new THREE.Color(0xf7f7fa),
+      metalness: src.metalness ?? 1,
+      roughness: src.roughness ?? 0.12,
+      clearcoat: 0.4,
+      clearcoatRoughness: 0.1,
       envMapIntensity: 1.25
     });
+    src.dispose?.();
   });
   gltf.scene.scale.setScalar(1.35);
   spin.add(gltf.scene);

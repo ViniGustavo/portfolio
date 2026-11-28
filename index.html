@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="carousel.css" />
-  <link rel="stylesheet" href="cardswap.css" />
+  <link rel="stylesheet" href="depthcarousel.css" />
 
   <style>
     /* ---------- Base da página ---------- */
@@ -76,7 +76,7 @@
       color: #fff; background: #050507;
     }
 
-    /* ---------- Sobre: branco, com a logo 3D cromada ---------- */
+    /* ---------- Sobre: branco, com a logo 3D prateada ---------- */
     .about {
       display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
       align-items: center; gap: 4vw;
@@ -188,44 +188,40 @@
       .hero-line { display: inline; }
     }
 
-    /* ---------- Projetos ---------- */
+    /* ---------- Projetos: carrossel em profundidade à esquerda, cliente à direita ---------- */
     .projects {
-      display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
       align-items: center; gap: 4vw;
       padding: 8rem 6vw 6rem;
       color: #fff;
       background:
-        radial-gradient(60% 55% at 78% 50%, rgba(79, 47, 138, .35), transparent 70%),
+        radial-gradient(55% 55% at 25% 50%, rgba(79, 47, 138, .35), transparent 70%),
         var(--plum-950);
     }
+    .projects-carousel { position: relative; height: 500px; }
     .projects h2 {
       font-family: 'Outfit', 'Inter', system-ui, sans-serif;
       font-weight: 800; text-transform: uppercase;
       font-size: clamp(2rem, 4.2vw, 4.2rem); line-height: .92; letter-spacing: .01em;
-      margin: 0 0 2.5rem;
+      margin: 0 0 2rem;
     }
-    .projects-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid #ffffff1f; }
-    .projects-item {
-      width: 100%; display: grid; grid-template-columns: 2.5rem 1fr auto; align-items: baseline; gap: 1rem;
-      padding: 1rem 0; border: 0; border-bottom: 1px solid #ffffff1f; background: none;
-      color: #ffffff73; font: inherit; text-align: left; cursor: pointer;
-      transition: color .3s ease, padding .4s cubic-bezier(.2,.8,.2,1);
-    }
-    .projects-item:hover, .projects-item.is-active { color: #fff; }
-    .projects-item.is-active { padding-left: .75rem; }
-    .projects-item:focus-visible { outline: 2px solid var(--mauve-300); outline-offset: 2px; }
-    .projects-num { font-size: 10px; letter-spacing: .08em; color: var(--mauve-300); }
-    .projects-name { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.15rem; text-transform: uppercase; }
-    .projects-type { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
-    .projects-detail { margin-top: 1.75rem; min-height: 5.5rem; animation: projects-in .5s ease both; }
-    .projects-detail p { margin: 0 0 .6rem; font-size: 14px; line-height: 1.65; color: #ffffffcc; max-width: 44ch; }
-    .projects-detail span { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--mauve-300); }
+    .projects-count { font-size: 11px; letter-spacing: .14em; color: var(--mauve-300); margin: 0 0 1rem; font-variant-numeric: tabular-nums; }
+    .projects-count b { color: #fff; font-weight: 600; }
+    .client { border-top: 1px solid #ffffff1f; padding-top: 1.5rem; max-width: 46ch; animation: projects-in .5s ease both; }
+    .client-kicker { display: block; font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--mauve-300); margin-bottom: .5rem; }
+    .client-name { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: clamp(1.5rem, 2.4vw, 2.1rem); text-transform: uppercase; line-height: 1; margin: 0; }
+    .client-segment { font-size: 12px; color: #ffffff8c; margin: .4rem 0 1.25rem; }
+    .client-project { font-size: 13px; font-weight: 600; margin: 0 0 .5rem; }
+    .client-project span { font-weight: 400; color: #ffffff8c; }
+    .client-desc { margin: 0 0 1.25rem; font-size: 14px; line-height: 1.65; color: #ffffffcc; }
+    .client blockquote { margin: 0 0 1.25rem; padding-left: .9rem; border-left: 2px solid var(--mauve-300); font-size: 14px; font-style: italic; line-height: 1.6; color: #ffffffd9; }
+    .client blockquote cite { display: block; margin-top: .4rem; font-size: 11px; font-style: normal; color: #ffffff8c; }
+    .client-meta { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--mauve-300); }
     @keyframes projects-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-    .projects-swap { height: min(70vh, 600px); }
 
     @media (max-width: 900px) {
       .projects { grid-template-columns: 1fr; padding: 6rem 16px 4rem; gap: 2rem; }
-      .projects-swap { order: -1; height: 360px; }
+      .projects-carousel { height: 420px; }
     }
 
     /* ---------- StaggeredMenu (baseado no React Bits, MIT) ---------- */
@@ -368,7 +364,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
 
   <script type="text/babel" data-presets="react" src="carousel.jsx"></script>
-  <script type="text/babel" data-presets="react" src="cardswap.jsx"></script>
+  <script type="text/babel" data-presets="react" src="depthcarousel.jsx"></script>
   <script type="text/babel" data-presets="react">
     const { useCallback, useEffect, useLayoutEffect, useRef, useState } = React;
 
@@ -703,103 +699,124 @@
       { label: 'Instagram', link: 'https://instagram.com/' }
     ];
 
-    // ---------- Projetos (exemplos — troque pelos seus) ----------
-    const unsplash = id => `https://images.unsplash.com/${id}?w=900&q=80&auto=format&fit=crop`;
+    // ---------- Projetos (exemplos — troque pelos seus clientes) ----------
+    const unsplash = id => `https://images.unsplash.com/${id}?w=800&q=80&auto=format&fit=crop`;
     const projects = [
       {
+        client: 'Aurora Finance',
+        segment: 'Fintech · São Paulo',
         title: 'Painel de Métricas',
         type: 'Dashboard SaaS',
         year: '2025',
         stack: 'React · D3 · Node',
-        desc: 'Painel em tempo real para acompanhar vendas e usuários, com gráficos interativos e filtros rápidos.',
+        desc: 'A Aurora precisava acompanhar vendas e usuários em tempo real. Criei um painel com gráficos interativos e filtros rápidos, usado todo dia pelo time comercial.',
+        quote: 'Passamos a decidir com dados, não com planilhas.',
+        author: 'Marina, head de produto',
         image: unsplash('photo-1460925895917-afdab827c52f')
       },
       {
+        client: 'Clima Já',
+        segment: 'Startup de previsão do tempo',
         title: 'App de Clima',
         type: 'App mobile',
         year: '2025',
         stack: 'React Native · API REST',
-        desc: 'Previsão do tempo com interface limpa, alertas personalizados e modo offline.',
+        desc: 'Um app de previsão com interface limpa, alertas personalizados e modo offline, pensado para quem consulta o tempo várias vezes ao dia.',
+        quote: 'O app ficou leve e bonito — as avaliações subiram na primeira semana.',
+        author: 'Rafael, fundador',
         image: unsplash('photo-1551650975-87deedd944c3')
       },
       {
+        client: 'Rosa Ateliê',
+        segment: 'Moda autoral',
         title: 'Loja Digital',
         type: 'E-commerce',
         year: '2024',
         stack: 'Next.js · Stripe',
-        desc: 'Loja com checkout rápido, catálogo filtrável e painel administrativo para o cliente.',
+        desc: 'Loja com checkout rápido, catálogo filtrável e um painel simples para a equipe do ateliê cadastrar peças sem depender de ninguém.',
+        quote: 'Finalmente uma loja com a cara da marca.',
+        author: 'Beatriz, estilista',
         image: unsplash('photo-1547658719-da2b51169166')
       },
       {
+        client: 'Nova Studio',
+        segment: 'Estúdio de design',
         title: 'Studio Landing',
         type: 'Landing page',
         year: '2024',
         stack: 'GSAP · Three.js',
-        desc: 'Página de lançamento com animações no scroll e cena 3D, focada em conversão.',
+        desc: 'Página de lançamento com animações no scroll e uma cena 3D, focada em transformar visitas em pedidos de orçamento.',
+        quote: 'Os pedidos de orçamento dobraram depois do lançamento.',
+        author: 'Lucas, diretor criativo',
         image: unsplash('photo-1559028012-481c04fa702d')
+      },
+      {
+        client: 'Lume Arquitetura',
+        segment: 'Escritório de arquitetura',
+        title: 'Portfólio Institucional',
+        type: 'Site institucional',
+        year: '2024',
+        stack: 'React · CMS headless',
+        desc: 'Site para apresentar obras com fotos grandes, navegação por projeto e um gerenciador de conteúdo para o escritório atualizar sozinho.',
+        quote: 'Nossos projetos finalmente aparecem do jeito que merecem.',
+        author: 'Helena, sócia',
+        image: unsplash('photo-1467232004584-a241de8bcf5d')
       }
     ];
 
     function Projects() {
       const [active, setActive] = useState(0);
-      const swapRef = useRef(null);
-      const items = projects.map((p, i) => ({
-        title: p.title,
-        image: p.image,
-        alt: `${p.title} — ${p.type}`,
-        icon: String(i + 1).padStart(2, '0')
-      }));
+      const items = projects.map(p => ({ image: p.image, alt: `${p.title} — ${p.client}` }));
       const current = projects[active];
+      const pad = n => String(n).padStart(2, '0');
 
       return (
         <section className="projects stack" id="projetos" aria-labelledby="projects-title">
+          {/* Esquerda: carrossel em profundidade (React Bits) */}
+          <div className="projects-carousel">
+            <DepthCarousel
+              items={items}
+              depth={240}
+              spread={220}
+              tilt={24}
+              tiltDirection="right"
+              perspective={1150}
+              visibleCards={3}
+              falloff={0.2}
+              blur={3}
+              autoplay={false}
+              loop
+              cardWidth={280}
+              cardHeight={380}
+              radius={19}
+              tint="#05060a"
+              duration={700}
+              ease="power3.out"
+              autoplayDelay={3200}
+              showControls
+              showIndicators
+              onChange={i => setActive(i)}
+            />
+          </div>
+
+          {/* Direita: sobre o cliente do card da frente */}
           <div className="projects-text">
             <p className="about-label">(03) — Projetos</p>
             <h2 id="projects-title" data-lines>Trabalhos selecionados.</h2>
+            <p className="projects-count"><b>{pad(active + 1)}</b> / {pad(projects.length)}</p>
 
-            <ol className="projects-list">
-              {projects.map((p, i) => (
-                <li key={p.title}>
-                  <button
-                    type="button"
-                    className={'projects-item' + (i === active ? ' is-active' : '')}
-                    aria-current={i === active ? 'true' : undefined}
-                    onClick={() => swapRef.current?.goToIndex(i)}
-                  >
-                    <span className="projects-num">{String(i + 1).padStart(2, '0')}</span>
-                    <span className="projects-name">{p.title}</span>
-                    <span className="projects-type">{p.type}</span>
-                  </button>
-                </li>
-              ))}
-            </ol>
-
-            <div className="projects-detail" key={active} aria-live="polite">
-              <p>{current.desc}</p>
-              <span>{current.stack} · {current.year}</span>
-            </div>
-          </div>
-
-          <div className="projects-swap">
-            <CardSwap
-              ref={swapRef}
-              items={items}
-              width={460}
-              height={340}
-              cardDistance={60}
-              verticalDistance={70}
-              depth={90}
-              skewAmount={6}
-              visibleCards={4}
-              cardRadius={18}
-              delay={4000}
-              speed={1}
-              bounce={0.35}
-              parallax={0.5}
-              hoverSpread={0.12}
-              dim={0.5}
-              onChange={setActive}
-            />
+            <article className="client" key={active} aria-live="polite">
+              <span className="client-kicker">Cliente</span>
+              <h3 className="client-name">{current.client}</h3>
+              <p className="client-segment">{current.segment}</p>
+              <p className="client-project">{current.title} <span>· {current.type}</span></p>
+              <p className="client-desc">{current.desc}</p>
+              <blockquote>
+                “{current.quote}”
+                <cite>— {current.author}</cite>
+              </blockquote>
+              <span className="client-meta">{current.stack} · {current.year}</span>
+            </article>
           </div>
         </section>
       );
@@ -1017,7 +1034,7 @@
                 />}
               </div>
             </section>
-              {/* Sobre: fundo branco + logo 3D cromada */}
+              {/* Sobre: fundo branco + logo 3D prateada */}
               <section className="about stack" id="sobre" aria-labelledby="about-title">
                 <div className="about-content">
                 <p className="about-label">(02) — Sobre</p>
