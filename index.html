@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Portfólio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="carousel.css" />
+  <link rel="stylesheet" href="cardswap.css" />
+
+  <style>
+    /* ---------- Base da página ---------- */
+    /* Paleta: roxos (violeta / lavanda) */
+    :root {
+      --plum-950: #120d1b;
+      --plum-800: #2c1b4a;
+      --plum-600: #4f2f8a;   /* destaque sobre fundo claro */
+      --mauve-500: #7c64b0;
+      --mauve-300: #b9a8e0;  /* destaque sobre fundo escuro */
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--plum-950);
+      color: #e9e9ef;
+      overflow-x: hidden;
+    }
+    /* ---------- Seções empilhadas (estilo snapa) ----------
+       Cada .stack ocupa a tela inteira e fica presa (sticky) enquanto a próxima
+       (z-index maior) sobe por cima. A que está sendo coberta some em fade
+       (GSAP + ScrollTrigger: só opacity e scale). Sem cantos nem sombra. */
+    .stack {
+      position: sticky; top: var(--stick-top, 0px);
+      min-height: 100vh; min-height: 100svh;
+      overflow: hidden;
+      transform-origin: 50% 0%;
+    }
+    /* Lenis */
+    html.lenis, html.lenis body { height: auto; }
+    .lenis.lenis-smooth { scroll-behavior: auto !important; }
+    .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+    .lenis.lenis-stopped { overflow: hidden; }
+    /* Títulos que entram linha a linha (SplitText): respiro para acentos não serem cortados */
+    .split-line { padding-block: .1em; margin-block: -.1em; }
+    #inicio { z-index: 1; }
+    #sobre { z-index: 2; }
+    #projetos { z-index: 3; }
+
+    .bg {
+      position: absolute; inset: 0; z-index: 0;
+      background: url('https://images.unsplash.com/photo-1606568156390-8f4edb5ef31f?w=2200&q=80&auto=format&fit=crop') 55% 60% / cover no-repeat;
+      pointer-events: none;
+    }
+    .bg-blur {
+      filter: blur(3px) brightness(.8);
+      transform: scale(1.04); /* esconde as bordas claras do blur */
+    }
+    .hero-shade {
+      position: absolute; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,.1) 35%, rgba(0,0,0,.05) 65%, rgba(0,0,0,.5) 100%),
+        linear-gradient(90deg, rgba(0,0,0,.35), transparent 50%);
+    }
+    /* Conteúdo na frente da foto (os blocos do início já têm posição própria) */
+    .hero > :not(.bg):not(.hero-shade) { z-index: 1; }
+    .about > * { position: relative; z-index: 1; }
+
+
+    /* Início */
+    .hero {
+      --pad: 6vw;
+      height: 100vh; min-height: 620px;
+      color: #fff; background: #050507;
+    }
+
+    /* ---------- Sobre: branco, com a logo 3D cromada ---------- */
+    .about {
+      display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
+      align-items: center; gap: 4vw;
+      padding: 7rem 6vw 8vh;
+      color: #120d1b;
+      background: #fff;
+    }
+    .about-label {
+      font-size: 10px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--plum-600); margin: 0 0 1.25rem;
+    }
+    .about h2 {
+      font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+      font-weight: 800; text-transform: uppercase;
+      font-size: clamp(2rem, 4.2vw, 4.2rem); line-height: .95; letter-spacing: .01em;
+      margin: 0 0 2.5rem; max-width: 16ch;
+    }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 2.5rem;
+      border-top: 1px solid rgba(18, 13, 27, .12); padding-top: 2rem;
+    }
+    .about-grid p { margin: 0; font-size: 14px; line-height: 1.65; color: rgba(18, 13, 27, .72); max-width: 42ch; }
+    .about-stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; }
+    .about-stats div { display: flex; flex-direction: column; gap: .35rem; border-top: 1px solid rgba(18, 13, 27, .1); padding-top: .9rem; }
+    .about-stats strong { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 2rem; line-height: 1; }
+    .about-stats span { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: rgba(18, 13, 27, .55); }
+    .about-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 2.25rem; padding: 0; list-style: none; }
+    .about-tags li {
+      font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+      padding: .5rem .85rem; border: 1px solid rgba(18, 13, 27, .18); border-radius: 999px;
+    }
+    /* Logo 3D (three.js, ver about-logo.js) */
+    .about-logo { position: relative; aspect-ratio: 1; width: 100%; max-width: 520px; justify-self: center; }
+    .about-logo canvas { display: block; width: 100% !important; height: 100% !important; }
+    /* Menu legível quando o topo da tela está sobre o Sobre (branco) */
+    body.on-light .staggered-menu-header .sm-toggle { color: #120d1b !important; }
+    body.on-light .sm-logo-link { color: #120d1b; }
+
+    .hero-small {
+      font-size: 10px; font-weight: 500; line-height: 1.45;
+      letter-spacing: .04em; text-transform: uppercase;
+    }
+    .hero a { color: inherit; text-decoration: none; }
+
+    /* Bloco inferior esquerdo */
+    .hero-left { position: absolute; left: var(--pad); bottom: 11%; max-width: 46vw; }
+    .hero h1 {
+      font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.4rem, 4.4vw, 4.6rem);
+      line-height: .9;
+      letter-spacing: .01em;
+      text-transform: uppercase;
+      margin: 0 0 .5rem;
+    }
+    .hero-meta { display: grid; gap: 1.1rem; margin-top: 1.75rem; }
+    .hero-meta b { display: block; font-weight: 700; font-size: 9px; margin-bottom: .2rem; }
+    .hero-socials { display: flex; gap: 1.5rem; margin-top: 2rem; font-size: 9px; font-weight: 700; }
+    .hero-socials a { text-decoration: underline; text-underline-offset: 3px; }
+    .hero-socials a:hover { color: var(--mauve-300); }
+
+    /* Bloco inferior direito */
+    .hero-right { position: absolute; right: var(--pad); bottom: 11%; text-align: right; }
+    .hero-line { display: block; }
+    .hero-dot { display: block; width: 4px; height: 4px; background: #fff; margin: 0 0 1rem auto; }
+
+    /* Carrossel no meio-direita */
+    .hero-carousel {
+      position: absolute; right: 2vw; top: 30%;
+      width: 50vw; height: 40%;
+    }
+
+    /* Rodapé central */
+    .hero-scroll {
+      position: absolute; left: 50%; bottom: 2rem; transform: translateX(-50%);
+      font-size: 10px; letter-spacing: .25em; text-transform: uppercase; color: #ffffffb3;
+    }
+
+    /* Entrada ao carregar a página */
+    .reveal {
+      opacity: 0; transform: translateY(32px);
+      transition: opacity 1s ease, transform 1.2s cubic-bezier(.2,.8,.2,1);
+      transition-delay: var(--d, 0s);
+    }
+    .hero.is-revealed .reveal { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { transition: opacity .3s ease; transform: none; }
+    }
+
+    /* Telas estreitas: os blocos fluem em coluna */
+    @media (max-width: 900px) {
+      .bg { background-color: #000; background-size: 210% auto; background-position: 50% 78%; } /* bordas da foto são pretas: emendam no fundo */
+      .about { grid-template-columns: 1fr; padding: 5rem 16px 3rem; gap: 1rem; }
+      .about-logo { order: -1; max-width: 260px; }
+      .about-grid { grid-template-columns: 1fr; gap: 1.75rem; }
+      .about-stats { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+      .hero {
+        --pad: 16px;
+        height: auto;
+        min-height: 100svh;
+        display: flex; flex-direction: column;
+        padding: 6.5rem var(--pad) 4.5rem;
+      }
+      .hero-left, .hero-right, .hero-carousel { position: relative; inset: auto; }
+      .hero-carousel { order: 2; width: 100%; height: 300px; margin: 1.5rem 0; }
+      .hero-left { order: 3; max-width: none; }
+      .hero-right { order: 4; text-align: left; margin-top: 2rem; }
+      .hero-dot { margin-left: 0; }
+      .hero-line { display: inline; }
+    }
+
+    /* ---------- Projetos ---------- */
+    .projects {
+      display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+      align-items: center; gap: 4vw;
+      padding: 8rem 6vw 6rem;
+      color: #fff;
+      background:
+        radial-gradient(60% 55% at 78% 50%, rgba(79, 47, 138, .35), transparent 70%),
+        var(--plum-950);
+    }
+    .projects h2 {
+      font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+      font-weight: 800; text-transform: uppercase;
+      font-size: clamp(2rem, 4.2vw, 4.2rem); line-height: .92; letter-spacing: .01em;
+      margin: 0 0 2.5rem;
+    }
+    .projects-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid #ffffff1f; }
+    .projects-item {
+      width: 100%; display: grid; grid-template-columns: 2.5rem 1fr auto; align-items: baseline; gap: 1rem;
+      padding: 1rem 0; border: 0; border-bottom: 1px solid #ffffff1f; background: none;
+      color: #ffffff73; font: inherit; text-align: left; cursor: pointer;
+      transition: color .3s ease, padding .4s cubic-bezier(.2,.8,.2,1);
+    }
+    .projects-item:hover, .projects-item.is-active { color: #fff; }
+    .projects-item.is-active { padding-left: .75rem; }
+    .projects-item:focus-visible { outline: 2px solid var(--mauve-300); outline-offset: 2px; }
+    .projects-num { font-size: 10px; letter-spacing: .08em; color: var(--mauve-300); }
+    .projects-name { font-family: 'Outfit', sans-serif; font-weight: 700; font-size: 1.15rem; text-transform: uppercase; }
+    .projects-type { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .projects-detail { margin-top: 1.75rem; min-height: 5.5rem; animation: projects-in .5s ease both; }
+    .projects-detail p { margin: 0 0 .6rem; font-size: 14px; line-height: 1.65; color: #ffffffcc; max-width: 44ch; }
+    .projects-detail span { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--mauve-300); }
+    @keyframes projects-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .projects-swap { height: min(70vh, 600px); }
+
+    @media (max-width: 900px) {
+      .projects { grid-template-columns: 1fr; padding: 6rem 16px 4rem; gap: 2rem; }
+      .projects-swap { order: -1; height: 360px; }
+    }
+
+    /* ---------- StaggeredMenu (baseado no React Bits, MIT) ---------- */
+    .staggered-menu-wrapper { position: relative; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
+    .staggered-menu-wrapper.fixed-wrapper { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 40; overflow: hidden; overflow: clip; }
+
+    .staggered-menu-header {
+      position: absolute; top: 0; left: 0; width: 100%;
+      display: flex; align-items: center; justify-content: flex-end;
+      padding: 2em; background: transparent; pointer-events: none; z-index: 20;
+    }
+    .staggered-menu-header > * { pointer-events: auto; }
+
+    .sm-logo {
+      position: absolute; left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex; align-items: center; user-select: none;
+    }
+    .sm-logo-img { display: block; height: 32px; width: auto; object-fit: contain; }
+    /* Logo branca em fundo preto usada como máscara: o branco vira a forma,
+       o preto vira transparente, e a cor vem de background-color. */
+    .sm-logo-link { display: inline-flex; align-items: center; gap: .6rem; color: #fff; text-decoration: none; transition: color .3s ease; }
+    .sm-logo-mark {
+      display: block; width: 40px; height: 40px;
+      background-color: currentColor;
+      -webkit-mask: var(--logo) center / 130% no-repeat;
+      mask: var(--logo) center / 130% no-repeat luminance;
+      transition: transform .6s cubic-bezier(.2,.8,.2,1);
+    }
+    .sm-logo-link:hover .sm-logo-mark { transform: rotate(-90deg); }
+    .sm-logo-link .sm-logo-text { color: inherit; }
+    .sm-logo-text {
+      font-weight: 700; font-size: 1.25rem; letter-spacing: -0.03em;
+      color: #fff; text-decoration: none; transition: color .3s ease;
+    }
+
+    .sm-toggle {
+      position: relative; display: inline-flex; align-items: center; gap: .3rem;
+      background: transparent; border: none; cursor: pointer;
+      color: #e9e9ef; font: inherit; font-weight: 500; line-height: 1; overflow: visible;
+    }
+    .sm-toggle:focus-visible { outline: 2px solid #ffffffaa; outline-offset: 4px; border-radius: 4px; }
+    .sm-toggle-textWrap { position: relative; display: inline-block; height: 1em; overflow: hidden; white-space: nowrap; }
+    .sm-toggle-textInner { display: flex; flex-direction: column; line-height: 1; }
+    .sm-toggle-line { display: block; height: 1em; line-height: 1; }
+
+    .sm-icon {
+      position: relative; width: 14px; height: 14px; flex: 0 0 14px;
+      display: inline-flex; align-items: center; justify-content: center; will-change: transform;
+    }
+    .sm-icon-line {
+      position: absolute; left: 50%; top: 50%; width: 100%; height: 2px;
+      background: currentColor; border-radius: 2px; transform: translate(-50%, -50%); will-change: transform;
+    }
+
+    .staggered-menu-panel {
+      position: absolute; top: 0; right: 0;
+      width: clamp(220px, 22vw, 280px); height: 100%;
+      background: #fff;
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      display: flex; flex-direction: column;
+      padding: 5.5em 1.75em 1.75em; overflow-y: auto;
+      z-index: 10; pointer-events: auto; opacity: 0;
+    }
+    [data-position='left'] .staggered-menu-panel { right: auto; left: 0; }
+
+    .sm-prelayers {
+      position: absolute; top: 0; right: 0; bottom: 0;
+      width: clamp(220px, 22vw, 280px); pointer-events: none; z-index: 5; opacity: 0;
+    }
+    [data-position='left'] .sm-prelayers { right: auto; left: 0; }
+    .sm-prelayer { position: absolute; top: 0; right: 0; height: 100%; width: 100%; opacity: 0; }
+
+    .sm-panel-inner { flex: 1; display: flex; flex-direction: column; gap: 1.25rem; }
+    .sm-panel-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
+    .sm-panel-itemWrap { position: relative; overflow: hidden; line-height: 1; }
+    .sm-panel-item {
+      position: relative; color: #000; font-weight: 600; font-size: 1.6rem;
+      cursor: pointer; line-height: 1.05; letter-spacing: -1px; text-transform: uppercase;
+      transition: color .25s; display: inline-block; text-decoration: none; padding-right: 1.4em;
+    }
+    .sm-panel-item:hover { color: var(--sm-accent, #4f2f8a); }
+    .sm-panel-itemLabel { display: inline-block; will-change: transform; transform-origin: 50% 100%; }
+
+    .sm-panel-list[data-numbering] { counter-reset: smItem; }
+    .sm-panel-list[data-numbering] .sm-panel-item::after {
+      counter-increment: smItem;
+      content: counter(smItem, decimal-leading-zero);
+      position: absolute; top: .1em; right: 2.4em;
+      font-size: 9px; font-weight: 400; letter-spacing: 0;
+      color: var(--sm-accent, #4f2f8a);
+      pointer-events: none; user-select: none;
+      opacity: var(--sm-num-opacity, 0);
+    }
+
+    .sm-socials { margin-top: auto; padding-top: 2rem; display: flex; flex-direction: column; gap: .75rem; }
+    .sm-socials-title { margin: 0; font-size: .68rem; font-weight: 500; color: var(--sm-accent, #4f2f8a); }
+    .sm-socials-list { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .sm-socials-link {
+      font-size: .8rem; font-weight: 500; color: #111; text-decoration: none;
+      position: relative; padding: 2px 0; display: inline-block;
+      transition: color .3s ease, opacity .3s ease;
+    }
+    .sm-socials-link:hover { color: var(--sm-accent, #4f2f8a); }
+    .sm-socials-link:focus-visible { outline: 2px solid var(--sm-accent, #4f2f8a); outline-offset: 3px; }
+    .sm-socials-list:hover .sm-socials-link:not(:hover),
+    .sm-socials-list:focus-within .sm-socials-link:not(:focus-visible) { opacity: .35; }
+
+    @media (max-width: 640px) {
+      /* Painel estreito: cobre o logo central, então ele fica escuro */
+      .staggered-menu-panel, .sm-prelayers { width: min(78vw, 270px); }
+      .staggered-menu-wrapper[data-open] .sm-logo-img { filter: invert(100%); }
+      .staggered-menu-wrapper[data-open] .sm-logo-text,
+      .staggered-menu-wrapper[data-open] .sm-logo-link { color: #000; }
+      .staggered-menu-header { padding: 1.5em 16px; }
+      .staggered-menu-panel { padding: 5em 20px 1.5em; }
+      .sm-panel-item { font-size: 1.45rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+  <!-- Logo 3D do Sobre (three.js em módulo, independente do React) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="about-logo.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
+
+  <script type="text/babel" data-presets="react" src="carousel.jsx"></script>
+  <script type="text/babel" data-presets="react" src="cardswap.jsx"></script>
+  <script type="text/babel" data-presets="react">
+    const { useCallback, useEffect, useLayoutEffect, useRef, useState } = React;
+
+    /**
+     * StaggeredMenu — adaptado do React Bits (https://reactbits.dev, MIT).
+     * Mudanças: logo em texto (logoText), rótulos configuráveis (openLabel/closeLabel)
+     * e correção do bug de reabrir o menu durante a animação de fechar.
+     */
+    function StaggeredMenu({
+      position = 'right',
+      colors = ['#7c64b0', '#2c1b4a'],
+      items = [],
+      socialItems = [],
+      displaySocials = true,
+      displayItemNumbering = true,
+      className,
+      logoUrl,
+      logoText = 'Logo',
+      showLogoText = true,
+      menuButtonColor = '#fff',
+      openMenuButtonColor = '#fff',
+      accentColor = '#4f2f8a',
+      changeMenuColorOnOpen = true,
+      isFixed = false,
+      closeOnClickAway = true,
+      closeOnItemClick = true,
+      openLabel = 'Menu',
+      closeLabel = 'Fechar',
+      socialsTitle = 'Redes',
+      onMenuOpen,
+      onMenuClose
+    }) {
+      const [open, setOpen] = useState(false);
+      const openRef = useRef(false);
+      const panelRef = useRef(null);
+      const preLayersRef = useRef(null);
+      const preLayerElsRef = useRef([]);
+      const plusHRef = useRef(null);
+      const plusVRef = useRef(null);
+      const iconRef = useRef(null);
+      const textInnerRef = useRef(null);
+      const [textLines, setTextLines] = useState([openLabel, closeLabel]);
+
+      const openTlRef = useRef(null);
+      const closeTweenRef = useRef(null);
+      const spinTweenRef = useRef(null);
+      const textCycleAnimRef = useRef(null);
+      const colorTweenRef = useRef(null);
+      const toggleBtnRef = useRef(null);
+      const busyRef = useRef(false);
+
+      const offscreen = position === 'left' ? -100 : 100;
+
+      useLayoutEffect(() => {
+        const ctx = gsap.context(() => {
+          const panel = panelRef.current;
+          const preContainer = preLayersRef.current;
+          if (!panel || !plusHRef.current || !plusVRef.current || !iconRef.current || !textInnerRef.current) return;
+
+          const preLayers = preContainer ? Array.from(preContainer.querySelectorAll('.sm-prelayer')) : [];
+          preLayerElsRef.current = preLayers;
+
+          gsap.set([panel, ...preLayers], { xPercent: offscreen, opacity: 1 });
+          if (preContainer) gsap.set(preContainer, { xPercent: 0, opacity: 1 });
+          gsap.set(plusHRef.current, { transformOrigin: '50% 50%', rotate: 0 });
+          gsap.set(plusVRef.current, { transformOrigin: '50% 50%', rotate: 90 });
+          gsap.set(iconRef.current, { rotate: 0, transformOrigin: '50% 50%' });
+          gsap.set(textInnerRef.current, { yPercent: 0 });
+          if (toggleBtnRef.current) gsap.set(toggleBtnRef.current, { color: menuButtonColor });
+        });
+        return () => ctx.revert();
+      }, [menuButtonColor, position]);
+
+      const resetContent = (panel) => {
+        const itemEls = panel.querySelectorAll('.sm-panel-itemLabel');
+        const numberEls = panel.querySelectorAll('.sm-panel-list[data-numbering] .sm-panel-item');
+        const socialTitle = panel.querySelector('.sm-socials-title');
+        const socialLinks = panel.querySelectorAll('.sm-socials-link');
+        if (itemEls.length) gsap.set(itemEls, { yPercent: 140, rotate: 10 });
+        if (numberEls.length) gsap.set(numberEls, { '--sm-num-opacity': 0 });
+        if (socialTitle) gsap.set(socialTitle, { opacity: 0 });
+        if (socialLinks.length) gsap.set(socialLinks, { y: 25, opacity: 0 });
+        return { itemEls, numberEls, socialTitle, socialLinks };
+      };
+
+      const buildOpenTimeline = useCallback(() => {
+        const panel = panelRef.current;
+        const layers = preLayerElsRef.current;
+        if (!panel) return null;
+
+        openTlRef.current?.kill();
+        closeTweenRef.current?.kill();
+        closeTweenRef.current = null;
+
+        const { itemEls, numberEls, socialTitle, socialLinks } = resetContent(panel);
+        const tl = gsap.timeline({ paused: true });
+
+        // 1. Camadas coloridas entram em cascata
+        layers.forEach((el, i) => {
+          tl.fromTo(el, { xPercent: offscreen }, { xPercent: 0, duration: 0.5, ease: 'power4.out' }, i * 0.07);
+        });
+        const lastTime = layers.length ? (layers.length - 1) * 0.07 : 0;
+        const panelInsertTime = lastTime + (layers.length ? 0.08 : 0);
+        const panelDuration = 0.65;
+
+        // 2. Painel branco
+        tl.fromTo(panel, { xPercent: offscreen }, { xPercent: 0, duration: panelDuration, ease: 'power4.out' }, panelInsertTime);
+
+        // 3. Itens sobem girando, um por um
+        if (itemEls.length) {
+          const itemsStart = panelInsertTime + panelDuration * 0.15;
+          tl.to(itemEls, { yPercent: 0, rotate: 0, duration: 1, ease: 'power4.out', stagger: { each: 0.1, from: 'start' } }, itemsStart);
+          if (numberEls.length) {
+            tl.to(numberEls, { '--sm-num-opacity': 1, duration: 0.6, ease: 'power2.out', stagger: { each: 0.08, from: 'start' } }, itemsStart + 0.1);
+          }
+        }
+
+        // 4. Redes sociais
+        const socialsStart = panelInsertTime + panelDuration * 0.4;
+        if (socialTitle) tl.to(socialTitle, { opacity: 1, duration: 0.5, ease: 'power2.out' }, socialsStart);
+        if (socialLinks.length) {
+          tl.to(socialLinks, {
+            y: 0, opacity: 1, duration: 0.55, ease: 'power3.out',
+            stagger: { each: 0.08, from: 'start' },
+            onComplete: () => gsap.set(socialLinks, { clearProps: 'opacity' })
+          }, socialsStart + 0.04);
+        }
+
+        openTlRef.current = tl;
+        return tl;
+      }, [offscreen]);
+
+      const playOpen = useCallback(() => {
+        if (busyRef.current) return;
+        busyRef.current = true;
+        const tl = buildOpenTimeline();
+        if (!tl) { busyRef.current = false; return; }
+        tl.eventCallback('onComplete', () => { busyRef.current = false; });
+        tl.play(0);
+      }, [buildOpenTimeline]);
+
+      const playClose = useCallback(() => {
+        openTlRef.current?.kill();
+        openTlRef.current = null;
+        busyRef.current = false; // permite reabrir durante o fechamento
+
+        const panel = panelRef.current;
+        if (!panel) return;
+        closeTweenRef.current?.kill();
+        closeTweenRef.current = gsap.to([...preLayerElsRef.current, panel], {
+          xPercent: offscreen,
+          duration: 0.32,
+          ease: 'power3.in',
+          overwrite: 'auto',
+          onComplete: () => resetContent(panel)
+        });
+      }, [offscreen]);
+
+      const animateIcon = useCallback((opening) => {
+        spinTweenRef.current?.kill();
+        spinTweenRef.current = gsap.to(iconRef.current, opening
+          ? { rotate: 225, duration: 0.8, ease: 'power4.out', overwrite: 'auto' }
+          : { rotate: 0, duration: 0.35, ease: 'power3.inOut', overwrite: 'auto' });
+      }, []);
+
+      const animateColor = useCallback((opening) => {
+        const btn = toggleBtnRef.current;
+        if (!btn) return;
+        colorTweenRef.current?.kill();
+        if (changeMenuColorOnOpen) {
+          colorTweenRef.current = gsap.to(btn, {
+            color: opening ? openMenuButtonColor : menuButtonColor,
+            delay: 0.18, duration: 0.3, ease: 'power2.out'
+          });
+        } else {
+          gsap.set(btn, { color: menuButtonColor });
+        }
+      }, [openMenuButtonColor, menuButtonColor, changeMenuColorOnOpen]);
+
+      const animateText = useCallback((opening) => {
+        const inner = textInnerRef.current;
+        if (!inner) return;
+        textCycleAnimRef.current?.kill();
+
+        const current = opening ? openLabel : closeLabel;
+        const target = opening ? closeLabel : openLabel;
+        const seq = [current];
+        let last = current;
+        for (let i = 0; i < 3; i++) {
+          last = last === openLabel ? closeLabel : openLabel;
+          seq.push(last);
+        }
+        if (last !== target) seq.push(target);
+        seq.push(target);
+        setTextLines(seq);
+
+        gsap.set(inner, { yPercent: 0 });
+        const n = seq.length;
+        textCycleAnimRef.current = gsap.to(inner, {
+          yPercent: -((n - 1) / n) * 100,
+          duration: 0.5 + n * 0.07,
+          ease: 'power4.out'
+        });
+      }, [openLabel, closeLabel]);
+
+      const setMenu = useCallback((target) => {
+        if (openRef.current === target) return;
+        openRef.current = target;
+        setOpen(target);
+        if (target) { onMenuOpen?.(); playOpen(); }
+        else { onMenuClose?.(); playClose(); }
+        animateIcon(target);
+        animateColor(target);
+        animateText(target);
+      }, [playOpen, playClose, animateIcon, animateColor, animateText, onMenuOpen, onMenuClose]);
+
+      const toggleMenu = useCallback(() => setMenu(!openRef.current), [setMenu]);
+      const closeMenu = useCallback(() => setMenu(false), [setMenu]);
+
+      // Fecha ao clicar fora / apertar Esc
+      useEffect(() => {
+        if (!open) return;
+        const onDown = (e) => {
+          if (!closeOnClickAway) return;
+          if (panelRef.current?.contains(e.target) || toggleBtnRef.current?.contains(e.target)) return;
+          closeMenu();
+        };
+        const onKey = (e) => { if (e.key === 'Escape') closeMenu(); };
+        document.addEventListener('mousedown', onDown);
+        document.addEventListener('keydown', onKey);
+        return () => {
+          document.removeEventListener('mousedown', onDown);
+          document.removeEventListener('keydown', onKey);
+        };
+      }, [closeOnClickAway, open, closeMenu]);
+
+      const layerColors = (() => {
+        const arr = (colors && colors.length ? colors.slice(0, 4) : ['#1e1e22', '#35353c']).slice();
+        if (arr.length >= 3) arr.splice(Math.floor(arr.length / 2), 1);
+        return arr;
+      })();
+
+      return (
+        <div
+          className={(className ? className + ' ' : '') + 'staggered-menu-wrapper' + (isFixed ? ' fixed-wrapper' : '')}
+          style={accentColor ? { '--sm-accent': accentColor } : undefined}
+          data-position={position}
+          data-open={open || undefined}
+        >
+          <div ref={preLayersRef} className="sm-prelayers" aria-hidden="true">
+            {layerColors.map((c, i) => <div key={i} className="sm-prelayer" style={{ background: c }} />)}
+          </div>
+
+          <header className="staggered-menu-header" aria-label="Navegação principal">
+            <div className="sm-logo">
+              {logoUrl ? (
+                <a href="#inicio" className="sm-logo-link" aria-label={logoText} onClick={closeMenu}>
+                  <span className="sm-logo-mark" style={{ '--logo': `url(${logoUrl})` }} aria-hidden="true" />
+                  {showLogoText && <span className="sm-logo-text">{logoText}</span>}
+                </a>
+              ) : (
+                <a href="#inicio" className="sm-logo-text" onClick={closeMenu}>{logoText}</a>
+              )}
+            </div>
+            <button
+              ref={toggleBtnRef}
+              className="sm-toggle"
+              aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+              aria-expanded={open}
+              aria-controls="staggered-menu-panel"
+              onClick={toggleMenu}
+              type="button"
+            >
+              <span className="sm-toggle-textWrap" aria-hidden="true">
+                <span ref={textInnerRef} className="sm-toggle-textInner">
+                  {textLines.map((l, i) => <span className="sm-toggle-line" key={i}>{l}</span>)}
+                </span>
+              </span>
+              <span ref={iconRef} className="sm-icon" aria-hidden="true">
+                <span ref={plusHRef} className="sm-icon-line" />
+                <span ref={plusVRef} className="sm-icon-line" />
+              </span>
+            </button>
+          </header>
+
+          <aside id="staggered-menu-panel" ref={panelRef} className="staggered-menu-panel" aria-hidden={!open} inert={open ? undefined : ''}>
+            <div className="sm-panel-inner">
+              <ul className="sm-panel-list" role="list" data-numbering={displayItemNumbering || undefined}>
+                {items.map((it, idx) => (
+                  <li className="sm-panel-itemWrap" key={it.label + idx}>
+                    <a
+                      className="sm-panel-item"
+                      href={it.link}
+                      aria-label={it.ariaLabel}
+                      onClick={closeOnItemClick ? closeMenu : undefined}
+                    >
+                      <span className="sm-panel-itemLabel">{it.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+
+              {displaySocials && socialItems.length > 0 && (
+                <div className="sm-socials" aria-label="Redes sociais">
+                  <h3 className="sm-socials-title">{socialsTitle}</h3>
+                  <ul className="sm-socials-list" role="list">
+                    {socialItems.map((s, i) => (
+                      <li key={s.label + i}>
+                        <a href={s.link} target="_blank" rel="noopener noreferrer" className="sm-socials-link">{s.label}</a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          </aside>
+        </div>
+      );
+    }
+
+    // ---------- Página ----------
+    const menuItems = [
+      { label: 'Início', link: '#inicio', ariaLabel: 'Ir para o início' },
+      { label: 'Sobre', link: '#sobre', ariaLabel: 'Sobre mim' },
+      { label: 'Projetos', link: '#projetos', ariaLabel: 'Ver projetos' },
+      { label: 'Contato', link: '#contato', ariaLabel: 'Entrar em contato' }
+    ];
+
+    const socialItems = [
+      { label: 'GitHub', link: 'https://github.com/' },
+      { label: 'LinkedIn', link: 'https://linkedin.com/' },
+      { label: 'Instagram', link: 'https://instagram.com/' }
+    ];
+
+    // ---------- Projetos (exemplos — troque pelos seus) ----------
+    const unsplash = id => `https://images.unsplash.com/${id}?w=900&q=80&auto=format&fit=crop`;
+    const projects = [
+      {
+        title: 'Painel de Métricas',
+        type: 'Dashboard SaaS',
+        year: '2025',
+        stack: 'React · D3 · Node',
+        desc: 'Painel em tempo real para acompanhar vendas e usuários, com gráficos interativos e filtros rápidos.',
+        image: unsplash('photo-1460925895917-afdab827c52f')
+      },
+      {
+        title: 'App de Clima',
+        type: 'App mobile',
+        year: '2025',
+        stack: 'React Native · API REST',
+        desc: 'Previsão do tempo com interface limpa, alertas personalizados e modo offline.',
+        image: unsplash('photo-1551650975-87deedd944c3')
+      },
+      {
+        title: 'Loja Digital',
+        type: 'E-commerce',
+        year: '2024',
+        stack: 'Next.js · Stripe',
+        desc: 'Loja com checkout rápido, catálogo filtrável e painel administrativo para o cliente.',
+        image: unsplash('photo-1547658719-da2b51169166')
+      },
+      {
+        title: 'Studio Landing',
+        type: 'Landing page',
+        year: '2024',
+        stack: 'GSAP · Three.js',
+        desc: 'Página de lançamento com animações no scroll e cena 3D, focada em conversão.',
+        image: unsplash('photo-1559028012-481c04fa702d')
+      }
+    ];
+
+    function Projects() {
+      const [active, setActive] = useState(0);
+      const swapRef = useRef(null);
+      const items = projects.map((p, i) => ({
+        title: p.title,
+        image: p.image,
+        alt: `${p.title} — ${p.type}`,
+        icon: String(i + 1).padStart(2, '0')
+      }));
+      const current = projects[active];
+
+      return (
+        <section className="projects stack" id="projetos" aria-labelledby="projects-title">
+          <div className="projects-text">
+            <p className="about-label">(03) — Projetos</p>
+            <h2 id="projects-title" data-lines>Trabalhos selecionados.</h2>
+
+            <ol className="projects-list">
+              {projects.map((p, i) => (
+                <li key={p.title}>
+                  <button
+                    type="button"
+                    className={'projects-item' + (i === active ? ' is-active' : '')}
+                    aria-current={i === active ? 'true' : undefined}
+                    onClick={() => swapRef.current?.goToIndex(i)}
+                  >
+                    <span className="projects-num">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="projects-name">{p.title}</span>
+                    <span className="projects-type">{p.type}</span>
+                  </button>
+                </li>
+              ))}
+            </ol>
+
+            <div className="projects-detail" key={active} aria-live="polite">
+              <p>{current.desc}</p>
+              <span>{current.stack} · {current.year}</span>
+            </div>
+          </div>
+
+          <div className="projects-swap">
+            <CardSwap
+              ref={swapRef}
+              items={items}
+              width={460}
+              height={340}
+              cardDistance={60}
+              verticalDistance={70}
+              depth={90}
+              skewAmount={6}
+              visibleCards={4}
+              cardRadius={18}
+              delay={4000}
+              speed={1}
+              bounce={0.35}
+              parallax={0.5}
+              hoverSpread={0.12}
+              dim={0.5}
+              onChange={setActive}
+            />
+          </div>
+        </section>
+      );
+    }
+
+    // Liga as animações de entrada logo depois do primeiro desenho da página
+    function useRevealOnLoad() {
+      const [revealed, setRevealed] = useState(false);
+      useEffect(() => {
+        const id = requestAnimationFrame(() => requestAnimationFrame(() => setRevealed(true)));
+        return () => cancelAnimationFrame(id);
+      }, []);
+      return revealed;
+    }
+
+    /**
+     * Rolagem suave + seções empilhadas (estilo snapa.sites.uprock.pro):
+     *  - Lenis único, rodando no gsap.ticker e avisando o ScrollTrigger;
+     *  - a seção que está sendo coberta some em fade (opacity + scale) enquanto
+     *    a próxima sobe: começa com ~30% coberto e termina com a tela coberta;
+     *  - títulos com data-lines entram linha a linha (SplitText);
+     *  - links #âncora com lenis.scrollTo; menu escuro quando está sobre o Sobre (branco).
+     * As seções são sticky, então os gatilhos usam a posição NATURAL de cada uma
+     * (soma das alturas anteriores), que não muda quando ela está presa.
+     * Com prefers-reduced-motion: sem Lenis e sem animações.
+     */
+    function useSmoothStack() {
+      useEffect(() => {
+        gsap.registerPlugin(ScrollTrigger, SplitText);
+        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const sections = [...document.querySelectorAll('.stack')];
+        const naturalTop = el => {
+          let top = el.parentElement.offsetTop;
+          for (let s = el.previousElementSibling; s; s = s.previousElementSibling) top += s.offsetHeight;
+          return top;
+        };
+        let disposed = false;
+        let splits = [];
+
+        // Seções mais altas que a tela (celular): rolam até o fim antes de prender
+        const fit = () => sections.forEach(el =>
+          el.style.setProperty('--stick-top', `${Math.min(0, innerHeight - el.offsetHeight)}px`));
+        fit();
+        let refreshFrame = 0;
+        const ro = new ResizeObserver(() => {
+          if (refreshFrame) return;
+          refreshFrame = requestAnimationFrame(() => { refreshFrame = 0; fit(); ScrollTrigger.refresh(); });
+        });
+        sections.forEach(el => ro.observe(el));
+        const refresh = () => ScrollTrigger.refresh();
+        addEventListener('load', refresh);
+
+        // Lenis no ticker do GSAP (sem requestAnimationFrame próprio)
+        let lenis = null;
+        const tick = t => lenis && lenis.raf(t * 1000);
+        if (!reduce) {
+          lenis = new Lenis({ lerp: 0.03, wheelMultiplier: 1.2, smoothWheel: true, syncTouch: false });
+          lenis.on('scroll', ScrollTrigger.update);
+          gsap.ticker.add(tick);
+          gsap.ticker.lagSmoothing(0);
+        }
+
+        // Âncoras (#sobre, #projetos...)
+        const onClick = e => {
+          const link = e.target.closest && e.target.closest('a[href^="#"]');
+          const id = link && link.getAttribute('href');
+          const target = id && id.length > 1 && document.querySelector(id);
+          if (!target) return;
+          e.preventDefault();
+          if (lenis) lenis.scrollTo(naturalTop(target), { duration: 1.4 });
+          else scrollTo(0, naturalTop(target));
+        };
+        document.addEventListener('click', onClick);
+
+        // Menu escuro enquanto o topo da tela está sobre o Sobre (fundo branco)
+        const light = document.getElementById('sobre');
+        let menuFrame = 0;
+        const updateMenu = () => {
+          menuFrame = 0;
+          const onTop = [...sections].reverse().find(s => s.getBoundingClientRect().top <= 40);
+          document.body.classList.toggle('on-light', onTop === light);
+        };
+        const onScroll = () => { if (!menuFrame) menuFrame = requestAnimationFrame(updateMenu); };
+        addEventListener('scroll', onScroll, { passive: true });
+        updateMenu();
+
+        const ctx = gsap.context(() => {
+          if (reduce) return;
+          // Fade da seção que está sendo coberta
+          sections.forEach((el, i) => {
+            const next = sections[i + 1];
+            if (!next) return;
+            gsap.fromTo(el, { opacity: 1, scale: 1 }, {
+              opacity: 0, scale: 0.96, ease: 'none', immediateRender: false,
+              scrollTrigger: {
+                start: () => naturalTop(next) - innerHeight * 0.7, // próxima com o topo a 70% da tela
+                end: () => naturalTop(next),                       // próxima cobrindo tudo
+                scrub: true,
+                invalidateOnRefresh: true,
+                onToggle: self => { el.style.willChange = self.isActive ? 'transform, opacity' : ''; }
+              }
+            });
+          });
+        });
+
+        // Títulos linha a linha (depois das fontes, pois as quebras dependem delas)
+        let lineCtx = null;
+        (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+          if (disposed) return;
+          if (!reduce) {
+            lineCtx = gsap.context(() => {
+              document.querySelectorAll('[data-lines]').forEach(title => {
+                const section = title.closest('.stack');
+                const split = new SplitText(title, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
+                splits.push(split);
+                gsap.from(split.lines, {
+                  yPercent: 100, stagger: 0.08, duration: 0.9, ease: 'power3.out',
+                  scrollTrigger: {
+                    // "top 75%" do título, no máximo quando a seção prende no topo
+                    start: () => {
+                      const offset = title.getBoundingClientRect().top - section.getBoundingClientRect().top;
+                      const top = naturalTop(section);
+                      return Math.min(top + offset - innerHeight * 0.75, top);
+                    },
+                    toggleActions: 'play none none reverse',
+                    invalidateOnRefresh: true
+                  }
+                });
+              });
+            });
+          }
+          ScrollTrigger.refresh();
+        });
+
+        return () => {
+          disposed = true;
+          ro.disconnect();
+          cancelAnimationFrame(refreshFrame);
+          cancelAnimationFrame(menuFrame);
+          removeEventListener('load', refresh);
+          removeEventListener('scroll', onScroll);
+          document.removeEventListener('click', onClick);
+          lineCtx && lineCtx.revert();
+          splits.forEach(s => s.revert());
+          ctx.revert();
+          ScrollTrigger.getAll().forEach(t => t.kill());
+          if (lenis) {
+            gsap.ticker.remove(tick);
+            gsap.ticker.lagSmoothing(500, 33);
+            lenis.destroy();
+          }
+          document.body.classList.remove('on-light');
+        };
+      }, []);
+    }
+
+    function App() {
+      const revealed = useRevealOnLoad();
+      useSmoothStack();
+      return (
+        <>
+          <StaggeredMenu
+            isFixed
+            position="right"
+            items={menuItems}
+            socialItems={socialItems}
+            logoUrl="logo.webp"
+            logoText="Seu Nome."
+            showLogoText={false}
+            colors={['#7c64b0', '#2c1b4a']}
+            accentColor="#4f2f8a"
+            menuButtonColor="#fff"
+            openMenuButtonColor="#000"
+            changeMenuColorOnOpen
+          />
+          <main>
+            {/* Início */}
+            <section className={'hero stack' + (revealed ? ' is-revealed' : '')} id="inicio">
+              <div className="bg bg-blur" aria-hidden="true" />
+              <div className="hero-shade" aria-hidden="true" />
+
+              <div className="hero-left">
+                <h1 data-lines>Design.<br />Código.<br />Resultado.</h1>
+                <p className="hero-small reveal" style={{ '--d': '.3s', margin: 0 }}>
+                  Baseado no Brasil. Trabalhando no mundo todo.
+                </p>
+                <div className="hero-meta hero-small reveal" style={{ '--d': '.4s' }}>
+                  <div><b>Desenvolvedor :</b><a href="mailto:seuemail@dominio.com">seuemail@dominio.com</a></div>
+                  <div><b>WhatsApp :</b><a href="#contato">+55 (00) 00000-0000</a></div>
+                </div>
+                <div className="hero-socials reveal" style={{ '--d': '.5s' }}>
+                  {socialItems.map(s => (
+                    <a key={s.label} href={s.link} target="_blank" rel="noopener noreferrer">{s.label.toUpperCase()}</a>
+                  ))}
+                </div>
+              </div>
+
+              <div className="hero-right hero-small reveal" style={{ '--d': '.45s' }}>
+                <span className="hero-dot" aria-hidden="true" />
+                {['Sou desenvolvedor front-end', 'e crio sites, landing pages', 'e interfaces interativas,',
+                  'com foco em performance', 'e nos detalhes que fazem diferença.'].map(line => (
+                  <span key={line} className="hero-line">{line} </span>
+                ))}
+              </div>
+
+              <a className="hero-scroll reveal" style={{ '--d': '.7s' }} href="#sobre">Role ↓</a>
+
+              <div className="hero-carousel">
+                {revealed && <CircularCarousel
+                  gap={20}
+                  cardWidth={256}
+                  momentum={0.59}
+                  innerShade={0.56}
+                  fadeColor="#0c0d12"
+                />}
+              </div>
+            </section>
+              {/* Sobre: fundo branco + logo 3D cromada */}
+              <section className="about stack" id="sobre" aria-labelledby="about-title">
+                <div className="about-content">
+                <p className="about-label">(02) — Sobre</p>
+                <h2 id="about-title" data-lines>Transformo ideias em experiências digitais.</h2>
+                <div className="about-grid">
+                  <p>
+                    Sou desenvolvedor front-end e crio sites rápidos, acessíveis e com identidade própria.
+                    Cuido de cada etapa, do layout ao deploy, para que o resultado seja tão bom de usar
+                    quanto de ver.
+                  </p>
+                  <p>
+                    Trabalho com marcas, agências e profissionais que querem se destacar na web, unindo
+                    design cuidadoso, animações sutis e código limpo, fácil de manter e de evoluir.
+                  </p>
+                  <div className="about-stats">
+                    <div><strong>3+</strong><span>Anos de experiência</span></div>
+                    <div><strong>20+</strong><span>Projetos entregues</span></div>
+                    <div><strong>100%</strong><span>Foco nos detalhes</span></div>
+                  </div>
+                </div>
+                <ul className="about-tags" aria-label="Tecnologias">
+                  {['React', 'Next.js', 'TypeScript', 'GSAP', 'Three.js', 'Tailwind', 'Figma'].map(t => <li key={t}>{t}</li>)}
+                </ul>
+                </div>
+                {/* Canvas da logo 3D é criado por about-logo.js */}
+                <div className="about-logo" id="about-logo" aria-hidden="true" />
+              </section>
+
+            <Projects />
+          </main>
+        </>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
