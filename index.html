@@ -4,10 +4,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Portfólio</title>
+  <!-- Aplica o tema salvo antes de desenhar (evita piscar o escuro) -->
+  <script>try { if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&family=Antonio:wght@300;400;600&family=Martian+Mono:wdth,wght@87.5..112.5,300..700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="carousel.css" />
   <link rel="stylesheet" href="depthcarousel.css" />
 
   <style>
@@ -49,23 +50,8 @@
     #sobre { z-index: 2; }
     #projetos { z-index: 3; }
 
-    .bg {
-      position: absolute; inset: 0; z-index: 0;
-      background: url('https://images.unsplash.com/photo-1606568156390-8f4edb5ef31f?w=2200&q=80&auto=format&fit=crop') 55% 60% / cover no-repeat;
-      pointer-events: none;
-    }
-    .bg-blur {
-      filter: blur(3px) brightness(.8);
-      transform: scale(1.04); /* esconde as bordas claras do blur */
-    }
-    .hero-shade {
-      position: absolute; inset: 0; z-index: 0; pointer-events: none;
-      background:
-        linear-gradient(180deg, rgba(0,0,0,.6) 0%, rgba(0,0,0,.1) 35%, rgba(0,0,0,.05) 65%, rgba(0,0,0,.5) 100%),
-        linear-gradient(90deg, rgba(0,0,0,.35), transparent 50%);
-    }
-    /* Conteúdo na frente da foto (os blocos do início já têm posição própria) */
-    .hero > :not(.bg):not(.hero-shade) { z-index: 1; }
+    /* Conteúdo do início acima da foto de fundo */
+    .hero > :not(.hero-bg) { z-index: 1; }
     .about > * { position: relative; z-index: 1; }
 
 
@@ -73,7 +59,9 @@
     .hero {
       --pad: 6vw;
       height: 100vh; min-height: 620px;
-      color: #fff; background: #050507;
+      color: #fff; background: #000;
+      /* Fonte mono larga e marcante */
+      font-family: 'Martian Mono', ui-monospace, monospace;
     }
 
     /* ---------- Sobre: branco, com a logo 3D prateada ---------- */
@@ -108,52 +96,62 @@
       font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
       padding: .5rem .85rem; border: 1px solid rgba(18, 13, 27, .18); border-radius: 999px;
     }
-    /* Logo 3D (three.js, ver about-logo.js) */
+    /* Logo 3D metálica do Sobre (canvas criado por logo3d.js) */
     .about-logo { position: relative; aspect-ratio: 1; width: 100%; max-width: 520px; justify-self: center; }
     .about-logo canvas { display: block; width: 100% !important; height: 100% !important; }
     /* Menu legível quando o topo da tela está sobre o Sobre (branco) */
-    body.on-light .staggered-menu-header .sm-toggle { color: #120d1b !important; }
-    body.on-light .sm-logo-link { color: #120d1b; }
+    /* (só com o menu fechado: aberto, o painel é preto e tudo fica claro) */
+    body.on-light .staggered-menu-wrapper:not([data-open]) .sm-toggle { color: #120d1b !important; }
+    body.on-light .staggered-menu-wrapper:not([data-open]) .sm-logo-link { color: #120d1b; }
 
-    .hero-small {
-      font-size: 10px; font-weight: 500; line-height: 1.45;
-      letter-spacing: .04em; text-transform: uppercase;
-    }
     .hero a { color: inherit; text-decoration: none; }
 
-    /* Bloco inferior esquerdo */
-    .hero-left { position: absolute; left: var(--pad); bottom: 11%; max-width: 46vw; }
+    /* ---------- Início: foto escura bem desfocada, título mono ---------- */
+    .hero-bg {
+      position: absolute; inset: -40px; z-index: 0; pointer-events: none; /* sobra p/ esconder as bordas do desfoque */
+      background: #000 url('hero-bg.webp') 50% 40% / cover no-repeat;
+      filter: blur(14px) brightness(.85);
+    }
+    /* Linha central: título · bloco · / · bloco */
+    .hero-row {
+      position: absolute; left: 0; right: 0; top: 50%;
+      transform: translateY(-50%);
+      display: flex; align-items: center; justify-content: center;
+      gap: clamp(2rem, 7vw, 9rem);
+      padding: 0 var(--pad);
+    }
     .hero h1 {
-      font-family: 'Outfit', 'Inter', system-ui, sans-serif;
-      font-weight: 800;
-      font-size: clamp(2.4rem, 4.4vw, 4.6rem);
-      line-height: .9;
-      letter-spacing: .01em;
-      text-transform: uppercase;
-      margin: 0 0 .5rem;
+      margin: 0;
+      font-family: 'Martian Mono', ui-monospace, monospace;
+      font-weight: 500; font-size: clamp(2.6rem, 6.4vw, 6.4rem);
+      line-height: 1; letter-spacing: .02em; white-space: nowrap;
+      font-stretch: 112%; /* Martian Mono é variável na largura: mais larga = mais marcante */
     }
-    .hero-meta { display: grid; gap: 1.1rem; margin-top: 1.75rem; }
-    .hero-meta b { display: block; font-weight: 700; font-size: 9px; margin-bottom: .2rem; }
-    .hero-socials { display: flex; gap: 1.5rem; margin-top: 2rem; font-size: 9px; font-weight: 700; }
-    .hero-socials a { text-decoration: underline; text-underline-offset: 3px; }
-    .hero-socials a:hover { color: var(--mauve-300); }
-
-    /* Bloco inferior direito */
-    .hero-right { position: absolute; right: var(--pad); bottom: 11%; text-align: right; }
-    .hero-line { display: block; }
-    .hero-dot { display: block; width: 4px; height: 4px; background: #fff; margin: 0 0 1rem auto; }
-
-    /* Carrossel no meio-direita */
-    .hero-carousel {
-      position: absolute; right: 2vw; top: 30%;
-      width: 50vw; height: 40%;
+    .hero h1 sup {
+      position: relative; top: -1.6em; margin-left: .15em;
+      font-size: .16em; font-weight: 500; letter-spacing: 0; vertical-align: baseline;
     }
-
-    /* Rodapé central */
-    .hero-scroll {
-      position: absolute; left: 50%; bottom: 2rem; transform: translateX(-50%);
-      font-size: 10px; letter-spacing: .25em; text-transform: uppercase; color: #ffffffb3;
+    .hero-tags { display: flex; align-items: center; gap: clamp(1.5rem, 6vw, 7rem); }
+    .hero-tag { margin: 0; font-size: 11px; font-weight: 500; line-height: 1.4; letter-spacing: .04em; text-transform: uppercase; }
+    .hero-slash { font-size: clamp(2rem, 4vw, 3.6rem); font-weight: 300; line-height: 1; }
+    /* Botão em pílula */
+    .hero-cta-wrap { position: absolute; left: 0; right: 0; bottom: 15%; display: flex; justify-content: center; }
+    .hero-cta {
+      padding: 1.1rem 1.9rem; border-radius: 999px;
+      background: rgba(255, 255, 255, .1); color: #fff !important;
+      border: 1px solid rgba(255, 255, 255, .22);
+      font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
+      transition: background-color .3s ease, transform .3s ease;
     }
+    .hero-cta:hover { background: #fff; color: #000 !important; }
+    /* Marcas "+" nos cantos de baixo */
+    .hero-plus { position: absolute; bottom: 2.5rem; width: 14px; height: 14px; opacity: .5; color: #fff; }
+    .hero-plus::before, .hero-plus::after { content: ""; position: absolute; background: currentColor; }
+    .hero-plus::before { left: 0; right: 0; top: 50%; height: 1px; }
+    .hero-plus::after { top: 0; bottom: 0; left: 50%; width: 1px; }
+    .hero-plus--l { left: 2.5rem; }
+    .hero-plus--r { right: 2.5rem; }
+
 
     /* Entrada ao carregar a página */
     .reveal {
@@ -168,60 +166,140 @@
 
     /* Telas estreitas: os blocos fluem em coluna */
     @media (max-width: 900px) {
-      .bg { background-color: #000; background-size: 210% auto; background-position: 50% 78%; } /* bordas da foto são pretas: emendam no fundo */
       .about { grid-template-columns: 1fr; padding: 5rem 16px 3rem; gap: 1rem; }
       .about-logo { order: -1; max-width: 260px; }
       .about-grid { grid-template-columns: 1fr; gap: 1.75rem; }
       .about-stats { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
-      .hero {
-        --pad: 16px;
-        height: auto;
-        min-height: 100svh;
-        display: flex; flex-direction: column;
-        padding: 6.5rem var(--pad) 4.5rem;
-      }
-      .hero-left, .hero-right, .hero-carousel { position: relative; inset: auto; }
-      .hero-carousel { order: 2; width: 100%; height: 300px; margin: 1.5rem 0; }
-      .hero-left { order: 3; max-width: none; }
-      .hero-right { order: 4; text-align: left; margin-top: 2rem; }
-      .hero-dot { margin-left: 0; }
-      .hero-line { display: inline; }
+      .hero { --pad: 16px; height: 100svh; min-height: 560px; }
+      .hero-bg { background-position: 52% 35%; }
+      .hero-row { flex-direction: column; gap: 1.75rem; top: 40%; }
+      .hero-tags { gap: 1.25rem; }
+      .hero-tag { font-size: 11px; }
+      .hero-plus { bottom: 1.5rem; }
+      .hero-plus--l { left: 16px; }
+      .hero-plus--r { right: 16px; }
     }
 
     /* ---------- Projetos: carrossel em profundidade à esquerda, cliente à direita ---------- */
     .projects {
-      display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
-      align-items: center; gap: 4vw;
-      padding: 8rem 6vw 6rem;
+      display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr);
+      align-items: center; gap: 3vw;
+      padding: 7rem 5vw 5rem 2vw; /* bem pouca margem à esquerda */
       color: #fff;
-      background:
-        radial-gradient(55% 55% at 25% 50%, rgba(79, 47, 138, .35), transparent 70%),
-        var(--plum-950);
+      background: #000;
     }
-    .projects-carousel { position: relative; height: 500px; }
+    .projects-carousel { position: relative; height: min(80vh, 660px); }
+    /* Cards como prévia de site (16:10), bem à esquerda: a borda do card da frente
+       encosta no começo da coluna (o centro do card fica a ~1/3 da largura) */
+    .projects .depth-carousel__card { left: 36%; }
+    .projects .depth-carousel__dots { left: 36%; }
+    /* Só a seta da direita */
+    .projects .depth-carousel__arrow--prev { display: none; }
+    /* Setas e indicadores minimalistas */
+    .projects .depth-carousel__arrow {
+      width: 40px; height: 40px;
+      background: none; border: 0; border-radius: 0;
+      backdrop-filter: none; -webkit-backdrop-filter: none;
+      color: rgba(255, 255, 255, .55);
+      transition: color .25s ease, transform .25s ease;
+    }
+    .projects .depth-carousel__arrow:hover { background: none; color: #fff; }
+    .projects .depth-carousel__arrow path { stroke-width: 1.25; }
+    .projects .depth-carousel__arrow--prev { left: 0; }
+    .projects .depth-carousel__arrow--next { right: 0; }
+    .projects .depth-carousel__arrow--prev:hover { transform: translate(-3px, -50%); }
+    .projects .depth-carousel__arrow--next:hover { transform: translate(3px, -50%); }
+    .projects .depth-carousel__dots { background: none; backdrop-filter: none; -webkit-backdrop-filter: none; bottom: 0; gap: 6px; }
+    .projects .depth-carousel__dot { width: 14px; height: 2px; border-radius: 0; background: rgba(255, 255, 255, .25); }
+    .projects .depth-carousel__dot.is-active { width: 28px; background: #fff; }
     .projects h2 {
       font-family: 'Outfit', 'Inter', system-ui, sans-serif;
       font-weight: 800; text-transform: uppercase;
-      font-size: clamp(2rem, 4.2vw, 4.2rem); line-height: .92; letter-spacing: .01em;
-      margin: 0 0 2rem;
+      font-size: clamp(1.4rem, 2.4vw, 2.4rem); line-height: .95; letter-spacing: .01em;
+      margin: 0 0 1.25rem;
     }
-    .projects-count { font-size: 11px; letter-spacing: .14em; color: var(--mauve-300); margin: 0 0 1rem; font-variant-numeric: tabular-nums; }
+    .projects-count { font-size: 9px; letter-spacing: .14em; color: var(--mauve-300); margin: 0 0 .75rem; font-variant-numeric: tabular-nums; }
     .projects-count b { color: #fff; font-weight: 600; }
-    .client { border-top: 1px solid #ffffff1f; padding-top: 1.5rem; max-width: 46ch; animation: projects-in .5s ease both; }
-    .client-kicker { display: block; font-size: 10px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--mauve-300); margin-bottom: .5rem; }
-    .client-name { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: clamp(1.5rem, 2.4vw, 2.1rem); text-transform: uppercase; line-height: 1; margin: 0; }
-    .client-segment { font-size: 12px; color: #ffffff8c; margin: .4rem 0 1.25rem; }
-    .client-project { font-size: 13px; font-weight: 600; margin: 0 0 .5rem; }
+    .client { border-top: 1px solid #ffffff1f; padding-top: 1rem; max-width: 40ch; animation: projects-in .5s ease both; }
+    .client-kicker { display: block; font-size: 8px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--mauve-300); margin-bottom: .5rem; }
+    .client-name { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: clamp(1rem, 1.4vw, 1.3rem); text-transform: uppercase; line-height: 1; margin: 0; }
+    .client-segment { font-size: 10px; color: #ffffff8c; margin: .3rem 0 .9rem; }
+    .client-project { font-size: 11px; font-weight: 600; margin: 0 0 .5rem; }
     .client-project span { font-weight: 400; color: #ffffff8c; }
-    .client-desc { margin: 0 0 1.25rem; font-size: 14px; line-height: 1.65; color: #ffffffcc; }
-    .client blockquote { margin: 0 0 1.25rem; padding-left: .9rem; border-left: 2px solid var(--mauve-300); font-size: 14px; font-style: italic; line-height: 1.6; color: #ffffffd9; }
-    .client blockquote cite { display: block; margin-top: .4rem; font-size: 11px; font-style: normal; color: #ffffff8c; }
-    .client-meta { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--mauve-300); }
+    .client-desc { margin: 0 0 .9rem; font-size: 11.5px; line-height: 1.6; color: #ffffffcc; }
+    .client blockquote { margin: 0 0 .9rem; padding-left: .75rem; border-left: 2px solid var(--mauve-300); font-size: 11.5px; font-style: italic; line-height: 1.6; color: #ffffffd9; }
+    .client blockquote cite { display: block; margin-top: .3rem; font-size: 9.5px; font-style: normal; color: #ffffff8c; }
+    .client-meta { font-size: 8.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--mauve-300); }
+    .client-link {
+      display: inline-block; margin-top: 1.1rem; padding-bottom: 2px;
+      font-size: 10px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+      color: inherit; text-decoration: none; border-bottom: 1px solid currentColor;
+      transition: color .25s ease;
+    }
+    .client-link:hover { color: var(--mauve-300); }
+    .client-meta { display: block; }
     @keyframes projects-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
     @media (max-width: 900px) {
       .projects { grid-template-columns: 1fr; padding: 6rem 16px 4rem; gap: 2rem; }
-      .projects-carousel { height: 420px; }
+      .projects-carousel { height: 320px; }
+      .projects .depth-carousel__card, .projects .depth-carousel__dots { left: 50%; }
+    }
+
+    /* ---------- Contato (último): fundo branco, tudo centralizado ---------- */
+    #contato { z-index: 4; }
+    .contact {
+      display: grid; place-items: center;
+      padding: 8rem 6vw 6rem;
+      background: #fff; color: #0b0812;
+    }
+    /* Mensagem no canto superior esquerdo: sem serifa em negrito + itálico serifado */
+    .contact-note {
+      position: absolute; top: 6.5rem; left: 6vw; margin: 0;
+      display: flex; flex-direction: column;
+      line-height: .95; letter-spacing: -.02em;
+      font-size: clamp(2rem, 4.2vw, 4rem);
+    }
+    .contact-note span { font-family: 'Outfit', 'Inter', system-ui, sans-serif; font-weight: 700; }
+    .contact-note em { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; font-size: 1.12em; letter-spacing: -.01em; }
+    .contact-inner { display: flex; flex-direction: column; align-items: center; gap: 2.5rem; }
+    .contact-brand { display: flex; align-items: center; gap: clamp(.9rem, 2vw, 2rem); }
+    .contact-logo {
+      flex: none; width: clamp(3rem, 7.5vw, 7.5rem); aspect-ratio: 1;
+      background-color: currentColor;
+      -webkit-mask: url(logo.webp) center / 130% no-repeat;
+      mask: url(logo.webp) center / 130% no-repeat luminance;
+    }
+    .contact-title {
+      margin: 0;
+      font-family: 'Martian Mono', ui-monospace, monospace; font-weight: 500; font-stretch: 112%;
+      font-size: clamp(3rem, 9vw, 8.5rem); line-height: 1; letter-spacing: .02em;
+    }
+    .contact-links {
+      list-style: none; margin: 0; padding: 0;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem 1.75rem;
+      font-size: 15px; font-weight: 500;
+    }
+    .contact-links a { color: inherit; text-decoration: none; transition: opacity .25s ease; }
+    .contact-links:hover a { opacity: .45; }
+    .contact-links a:hover { opacity: 1; }
+    .contact-cta {
+      margin-top: 1rem; padding: .95rem 1.6rem; border-radius: 12px;
+      background: #0b0812; color: #fff; text-decoration: none;
+      font-size: 14px; font-weight: 600;
+      transition: background-color .3s ease, transform .3s ease;
+    }
+    .contact-cta:hover { background: var(--plum-600); transform: translateY(-2px); }
+    .contact-foot {
+      position: absolute; left: 0; right: 0; bottom: 2.25rem; margin: 0;
+      text-align: center; font-size: 13px; color: rgba(11, 8, 18, .65);
+    }
+    .contact-sep { margin: 0 .6rem; }
+    @media (max-width: 640px) {
+      .contact { padding: 10rem 16px 6rem; }
+      .contact-note { top: 5.5rem; left: 16px; }
+      .contact-links { gap: .6rem 1.25rem; font-size: 14px; }
+      .contact-foot { bottom: 1.5rem; padding: 0 16px; font-size: 11px; }
     }
 
     /* ---------- StaggeredMenu (baseado no React Bits, MIT) ---------- */
@@ -280,7 +358,7 @@
     .staggered-menu-panel {
       position: absolute; top: 0; right: 0;
       width: clamp(220px, 22vw, 280px); height: 100%;
-      background: #fff;
+      background: #000;
       backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
       display: flex; flex-direction: column;
       padding: 5.5em 1.75em 1.75em; overflow-y: auto;
@@ -299,7 +377,7 @@
     .sm-panel-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
     .sm-panel-itemWrap { position: relative; overflow: hidden; line-height: 1; }
     .sm-panel-item {
-      position: relative; color: #000; font-weight: 600; font-size: 1.6rem;
+      position: relative; color: #f4f1fa; font-weight: 600; font-size: 1.15rem;
       cursor: pointer; line-height: 1.05; letter-spacing: -1px; text-transform: uppercase;
       transition: color .25s; display: inline-block; text-decoration: none; padding-right: 1.4em;
     }
@@ -311,7 +389,7 @@
       counter-increment: smItem;
       content: counter(smItem, decimal-leading-zero);
       position: absolute; top: .1em; right: 2.4em;
-      font-size: 9px; font-weight: 400; letter-spacing: 0;
+      font-size: 8px; font-weight: 400; letter-spacing: 0;
       color: var(--sm-accent, #4f2f8a);
       pointer-events: none; user-select: none;
       opacity: var(--sm-num-opacity, 0);
@@ -321,7 +399,7 @@
     .sm-socials-title { margin: 0; font-size: .68rem; font-weight: 500; color: var(--sm-accent, #4f2f8a); }
     .sm-socials-list { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
     .sm-socials-link {
-      font-size: .8rem; font-weight: 500; color: #111; text-decoration: none;
+      font-size: .75rem; font-weight: 500; color: rgba(244, 241, 250, .75); text-decoration: none;
       position: relative; padding: 2px 0; display: inline-block;
       transition: color .3s ease, opacity .3s ease;
     }
@@ -333,12 +411,79 @@
     @media (max-width: 640px) {
       /* Painel estreito: cobre o logo central, então ele fica escuro */
       .staggered-menu-panel, .sm-prelayers { width: min(78vw, 270px); }
-      .staggered-menu-wrapper[data-open] .sm-logo-img { filter: invert(100%); }
-      .staggered-menu-wrapper[data-open] .sm-logo-text,
-      .staggered-menu-wrapper[data-open] .sm-logo-link { color: #000; }
       .staggered-menu-header { padding: 1.5em 16px; }
       .staggered-menu-panel { padding: 5em 20px 1.5em; }
-      .sm-panel-item { font-size: 1.45rem; }
+      .sm-panel-item { font-size: 1.1rem; }
+    }
+    /* =========================================================
+       TEMAS — escuro é o padrão; o claro é ativado por html[data-theme="light"]
+       ========================================================= */
+    .theme-toggle {
+      position: fixed; top: 1.6em; left: 2em; z-index: 45;
+      width: 34px; height: 34px; padding: 0;
+      display: grid; place-items: center;
+      border: 1px solid currentColor; border-radius: 50%;
+      background: transparent; color: #fff; cursor: pointer;
+      opacity: .75; transition: opacity .25s ease, color .3s ease, transform .4s cubic-bezier(.2,.8,.2,1);
+    }
+    .theme-toggle:hover { opacity: 1; transform: rotate(180deg); }
+    .theme-toggle:focus-visible { outline: 2px solid var(--mauve-300); outline-offset: 3px; }
+    .theme-toggle svg { width: 16px; height: 16px; display: block; }
+    body.on-light .theme-toggle { color: #120d1b; }
+
+    /* ---------- Tema claro: cada seção com as cores INVERTIDAS ----------
+       escuro → início preto, Sobre branco, Projetos preto, Contato branco
+       claro  → início branco, Sobre preto, Projetos branco, Contato preto
+       O cabeçalho escolhe a cor pelo fundo da seção no topo (classe on-light, via JS). */
+    html[data-theme="light"] { background: #fff; }
+    html[data-theme="light"] body { background: #fff; color: #0b0812; }
+
+    /* Menu aberto no claro: painel branco, botão "Fechar" escuro */
+    html[data-theme="light"] .staggered-menu-wrapper[data-open] .sm-toggle { color: #0b0812 !important; }
+    html[data-theme="light"] .staggered-menu-wrapper[data-open] .sm-logo-link { color: #0b0812; }
+    html[data-theme="light"] .staggered-menu-wrapper { --sm-accent: #4f2f8a !important; }
+    html[data-theme="light"] .staggered-menu-panel { background: #fff; }
+    html[data-theme="light"] .sm-panel-item { color: #0b0812; }
+    html[data-theme="light"] .sm-socials-link { color: rgba(11, 8, 18, .75); }
+
+    /* Início: foto branca, texto escuro */
+    html[data-theme="light"] .hero { background: #fff; color: #0b0812; }
+    html[data-theme="light"] .hero-bg { background-color: #fff; background-image: url('hero-bg-light.webp'); filter: blur(14px) brightness(1.02); }
+    html[data-theme="light"] .hero-cta { background: rgba(11, 8, 18, .06); border-color: rgba(11, 8, 18, .22); color: #0b0812 !important; }
+    html[data-theme="light"] .hero-cta:hover { background: #0b0812; color: #fff !important; }
+    html[data-theme="light"] .hero-plus { color: #0b0812; }
+
+    /* Sobre: preto */
+    html[data-theme="light"] .about { background: #000; color: #f4f1fa; }
+    html[data-theme="light"] .about .about-label { color: var(--mauve-300); }
+    html[data-theme="light"] .about-grid { border-top-color: rgba(255, 255, 255, .14); }
+    html[data-theme="light"] .about-grid p { color: rgba(244, 241, 250, .72); }
+    html[data-theme="light"] .about-stats div { border-top-color: rgba(255, 255, 255, .12); }
+    html[data-theme="light"] .about-stats span { color: rgba(244, 241, 250, .55); }
+    html[data-theme="light"] .about-tags li { border-color: rgba(255, 255, 255, .22); }
+
+    /* Projetos: branco */
+    html[data-theme="light"] .projects { --mauve-300: #4f2f8a; background: #fff; color: #0b0812; }
+    html[data-theme="light"] .projects-count b { color: #0b0812; }
+    html[data-theme="light"] .client { border-top-color: rgba(11, 8, 18, .12); }
+    html[data-theme="light"] .client-segment,
+    html[data-theme="light"] .client-project span,
+    html[data-theme="light"] .client blockquote cite { color: rgba(11, 8, 18, .55); }
+    html[data-theme="light"] .client-desc { color: rgba(11, 8, 18, .78); }
+    html[data-theme="light"] .client blockquote { color: rgba(11, 8, 18, .85); }
+    html[data-theme="light"] .projects .depth-carousel__arrow { color: rgba(11, 8, 18, .55); }
+    html[data-theme="light"] .projects .depth-carousel__arrow:hover { color: #0b0812; }
+    html[data-theme="light"] .projects .depth-carousel__dot { background: rgba(11, 8, 18, .25); }
+    html[data-theme="light"] .projects .depth-carousel__dot.is-active { background: #0b0812; }
+
+    /* Contato: preto */
+    html[data-theme="light"] .contact { background: #000; color: #f4f1fa; }
+    html[data-theme="light"] .contact-cta { background: #f4f1fa; color: #0b0812; }
+    html[data-theme="light"] .contact-cta:hover { background: var(--mauve-300); color: #0b0812; }
+    html[data-theme="light"] .contact-foot { color: rgba(244, 241, 250, .6); }
+
+    @media (max-width: 640px) {
+      .theme-toggle { top: 1.25em; left: 16px; }
     }
   </style>
 </head>
@@ -360,10 +505,9 @@
       }
     }
   </script>
-  <script type="module" src="about-logo.js"></script>
+  <script type="module" src="logo3d.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
 
-  <script type="text/babel" data-presets="react" src="carousel.jsx"></script>
   <script type="text/babel" data-presets="react" src="depthcarousel.jsx"></script>
   <script type="text/babel" data-presets="react">
     const { useCallback, useEffect, useLayoutEffect, useRef, useState } = React;
@@ -699,74 +843,38 @@
       { label: 'Instagram', link: 'https://instagram.com/' }
     ];
 
-    // ---------- Projetos (exemplos — troque pelos seus clientes) ----------
-    const unsplash = id => `https://images.unsplash.com/${id}?w=800&q=80&auto=format&fit=crop`;
+    // ---------- Projetos (sites reais; imagens = prints da página no desktop, em prints/) ----------
     const projects = [
       {
-        client: 'Aurora Finance',
-        segment: 'Fintech · São Paulo',
-        title: 'Painel de Métricas',
-        type: 'Dashboard SaaS',
-        year: '2025',
-        stack: 'React · D3 · Node',
-        desc: 'A Aurora precisava acompanhar vendas e usuários em tempo real. Criei um painel com gráficos interativos e filtros rápidos, usado todo dia pelo time comercial.',
-        quote: 'Passamos a decidir com dados, não com planilhas.',
-        author: 'Marina, head de produto',
-        image: unsplash('photo-1460925895917-afdab827c52f')
-      },
-      {
-        client: 'Clima Já',
-        segment: 'Startup de previsão do tempo',
-        title: 'App de Clima',
-        type: 'App mobile',
-        year: '2025',
-        stack: 'React Native · API REST',
-        desc: 'Um app de previsão com interface limpa, alertas personalizados e modo offline, pensado para quem consulta o tempo várias vezes ao dia.',
-        quote: 'O app ficou leve e bonito — as avaliações subiram na primeira semana.',
-        author: 'Rafael, fundador',
-        image: unsplash('photo-1551650975-87deedd944c3')
-      },
-      {
-        client: 'Rosa Ateliê',
-        segment: 'Moda autoral',
-        title: 'Loja Digital',
-        type: 'E-commerce',
-        year: '2024',
-        stack: 'Next.js · Stripe',
-        desc: 'Loja com checkout rápido, catálogo filtrável e um painel simples para a equipe do ateliê cadastrar peças sem depender de ninguém.',
-        quote: 'Finalmente uma loja com a cara da marca.',
-        author: 'Beatriz, estilista',
-        image: unsplash('photo-1547658719-da2b51169166')
-      },
-      {
-        client: 'Nova Studio',
-        segment: 'Estúdio de design',
-        title: 'Studio Landing',
+        client: 'O Piscineiro',
+        segment: 'Limpeza e tratamento de piscinas · Barra Velha, SC',
+        title: 'Site institucional',
         type: 'Landing page',
-        year: '2024',
-        stack: 'GSAP · Three.js',
-        desc: 'Página de lançamento com animações no scroll e uma cena 3D, focada em transformar visitas em pedidos de orçamento.',
-        quote: 'Os pedidos de orçamento dobraram depois do lançamento.',
-        author: 'Lucas, diretor criativo',
-        image: unsplash('photo-1559028012-481c04fa702d')
+        year: '2026',
+        stack: 'Antes e depois · Serviços · WhatsApp',
+        desc: 'Site para um serviço de limpeza de piscinas no litoral norte catarinense. Mostra resultados reais em cartões de antes e depois, explica cada serviço — análise de pH, cloro na medida certa e limpeza especializada — e leva o visitante direto ao orçamento pelo WhatsApp.',
+        url: 'https://opiscineiro.pages.dev/',
+        image: 'prints/opiscineiro.jpg'
       },
       {
-        client: 'Lume Arquitetura',
-        segment: 'Escritório de arquitetura',
-        title: 'Portfólio Institucional',
-        type: 'Site institucional',
-        year: '2024',
-        stack: 'React · CMS headless',
-        desc: 'Site para apresentar obras com fotos grandes, navegação por projeto e um gerenciador de conteúdo para o escritório atualizar sozinho.',
-        quote: 'Nossos projetos finalmente aparecem do jeito que merecem.',
-        author: 'Helena, sócia',
-        image: unsplash('photo-1467232004584-a241de8bcf5d')
+        client: 'GymLife Clube',
+        segment: 'Academia · Campo Comprido, Curitiba',
+        title: 'Site da academia',
+        type: 'Landing page',
+        stack: 'Modalidades · Planos · Aula grátis',
+        desc: 'Site para uma academia de bairro em Curitiba: apresenta as seis modalidades (musculação, fight, funcional, aeróbico, pilates e yoga), compara os planos a partir de R$ 99/mês, responde as dúvidas mais comuns e converte visitas em agendamentos da aula experimental grátis.',
+        url: 'https://gymlife-clube.pages.dev/',
+        image: 'prints/gymlife.jpg'
+      },
+      {
+        client: 'Sabor & Mesa',
+        image: 'prints/sabor-e-mesa.jpg'
       }
     ];
 
     function Projects() {
       const [active, setActive] = useState(0);
-      const items = projects.map(p => ({ image: p.image, alt: `${p.title} — ${p.client}` }));
+      const items = projects.map(p => ({ image: p.image, alt: `Site ` }));
       const current = projects[active];
       const pad = n => String(n).padStart(2, '0');
 
@@ -786,9 +894,9 @@
               blur={3}
               autoplay={false}
               loop
-              cardWidth={280}
-              cardHeight={380}
-              radius={19}
+              cardWidth={800}
+              cardHeight={500}
+              radius={0}
               tint="#05060a"
               duration={700}
               ease="power3.out"
@@ -801,21 +909,28 @@
 
           {/* Direita: sobre o cliente do card da frente */}
           <div className="projects-text">
-            <p className="about-label">(03) — Projetos</p>
+            <p className="about-label" data-lines>(03) — Projetos</p>
             <h2 id="projects-title" data-lines>Trabalhos selecionados.</h2>
             <p className="projects-count"><b>{pad(active + 1)}</b> / {pad(projects.length)}</p>
 
             <article className="client" key={active} aria-live="polite">
               <span className="client-kicker">Cliente</span>
               <h3 className="client-name">{current.client}</h3>
-              <p className="client-segment">{current.segment}</p>
-              <p className="client-project">{current.title} <span>· {current.type}</span></p>
-              <p className="client-desc">{current.desc}</p>
-              <blockquote>
-                “{current.quote}”
-                <cite>— {current.author}</cite>
-              </blockquote>
-              <span className="client-meta">{current.stack} · {current.year}</span>
+              {current.segment && <p className="client-segment">{current.segment}</p>}
+              {current.title && <p className="client-project">{current.title} {current.type && <span>· {current.type}</span>}</p>}
+              {current.desc && <p className="client-desc">{current.desc}</p>}
+              {current.quote && (
+                <blockquote>
+                  “{current.quote}”
+                  <cite>— {current.author}</cite>
+                </blockquote>
+              )}
+              {(current.stack || current.year) && (
+                <span className="client-meta">{[current.stack, current.year].filter(Boolean).join(' · ')}</span>
+              )}
+              {current.url && (
+                <a className="client-link" href={current.url} target="_blank" rel="noopener noreferrer">Ver site ↗</a>
+              )}
             </article>
           </div>
         </section>
@@ -891,13 +1006,15 @@
         };
         document.addEventListener('click', onClick);
 
-        // Menu escuro enquanto o topo da tela está sobre o Sobre (fundo branco)
-        const light = document.getElementById('sobre');
+        // Menu escuro enquanto o topo da tela está sobre uma seção clara.
+        // Tema escuro: Sobre e Contato são claras; tema claro: as cores se invertem (Início e Projetos).
+        const lightIds = () => document.documentElement.dataset.theme === 'light'
+          ? ['inicio', 'projetos'] : ['sobre', 'contato'];
         let menuFrame = 0;
         const updateMenu = () => {
           menuFrame = 0;
           const onTop = [...sections].reverse().find(s => s.getBoundingClientRect().top <= 40);
-          document.body.classList.toggle('on-light', onTop === light);
+          document.body.classList.toggle('on-light', !!onTop && lightIds().includes(onTop.id));
         };
         const onScroll = () => { if (!menuFrame) menuFrame = requestAnimationFrame(updateMenu); };
         addEventListener('scroll', onScroll, { passive: true });
@@ -973,11 +1090,86 @@
       }, []);
     }
 
+    // ---------- Contato (último): disposição de rodapé centralizado, fundo branco ----------
+    function Contact() {
+      const links = [
+        { label: 'E-mail', href: 'mailto:seuemail@dominio.com' },
+        { label: 'WhatsApp', href: 'https://wa.me/5500000000000', external: true },
+        { label: 'Instagram', href: 'https://instagram.com/', external: true },
+        { label: 'LinkedIn', href: 'https://linkedin.com/', external: true },
+        { label: 'GitHub', href: 'https://github.com/', external: true }
+      ];
+      const ext = { target: '_blank', rel: 'noopener noreferrer' };
+      return (
+        <section className="contact stack" id="contato" aria-labelledby="contact-title">
+          {/* Canto superior esquerdo: mensagem */}
+          <p className="contact-note">
+            <span data-lines>Tem algo</span>
+            <em data-lines>em mente?</em>
+          </p>
+
+          <div className="contact-inner">
+            {/* Logo + nome grandes, centralizados */}
+            <div className="contact-brand">
+              <span className="contact-logo" aria-hidden="true" />
+              <h2 id="contact-title" className="contact-title" data-lines>VVVINI</h2>
+            </div>
+
+            {/* Linha de links */}
+            <ul className="contact-links">
+              {links.map(l => (
+                <li key={l.label}>
+                  <a href={l.href} {...(l.external ? ext : {})}>{l.label}</a>
+                </li>
+              ))}
+            </ul>
+
+            {/* Botão */}
+            <a className="contact-cta" href="https://wa.me/5500000000000" {...ext}>Solicitar orçamento</a>
+          </div>
+
+          {/* Linha final */}
+          <p className="contact-foot" data-lines>
+            Feito com <span aria-label="amor">♥</span> no Brasil <span className="contact-sep" aria-hidden="true">|</span> © {new Date().getFullYear()} VVVINI. Todos os direitos reservados.
+          </p>
+        </section>
+      );
+    }
+
+    // ---------- Tema: escuro (padrão) / claro ----------
+    function useTheme() {
+      const [theme, setTheme] = useState(() => {
+        try { return localStorage.getItem('theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; }
+      });
+      useEffect(() => {
+        document.documentElement.dataset.theme = theme;
+        try { localStorage.setItem('theme', theme); } catch {}
+        dispatchEvent(new Event('scroll')); // recalcula a cor do cabeçalho
+      }, [theme]);
+      return [theme, () => setTheme(t => (t === 'dark' ? 'light' : 'dark'))];
+    }
+
+    function ThemeToggle({ theme, onToggle }) {
+      const next = theme === 'dark' ? 'claro' : 'escuro';
+      return (
+        <button type="button" className="theme-toggle" onClick={onToggle}
+          aria-label={`Mudar para o tema ${next}`} title={`Tema ${next}`}>
+          {/* círculo meio preenchido: o lado cheio indica o tema atual */}
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.2" />
+            <path d={theme === 'dark' ? 'M8 1.5a6.5 6.5 0 0 0 0 13z' : 'M8 1.5a6.5 6.5 0 0 1 0 13z'} fill="currentColor" />
+          </svg>
+        </button>
+      );
+    }
+
     function App() {
       const revealed = useRevealOnLoad();
+      const [theme, toggleTheme] = useTheme();
       useSmoothStack();
       return (
         <>
+          <ThemeToggle theme={theme} onToggle={toggleTheme} />
           <StaggeredMenu
             isFixed
             position="right"
@@ -987,52 +1179,32 @@
             logoText="Seu Nome."
             showLogoText={false}
             colors={['#7c64b0', '#2c1b4a']}
-            accentColor="#4f2f8a"
+            accentColor="#b9a8e0"
             menuButtonColor="#fff"
-            openMenuButtonColor="#000"
+            openMenuButtonColor="#fff"
             changeMenuColorOnOpen
           />
           <main>
             {/* Início */}
             <section className={'hero stack' + (revealed ? ' is-revealed' : '')} id="inicio">
-              <div className="bg bg-blur" aria-hidden="true" />
-              <div className="hero-shade" aria-hidden="true" />
+              <div className="hero-bg" aria-hidden="true" />
 
-              <div className="hero-left">
-                <h1 data-lines>Design.<br />Código.<br />Resultado.</h1>
-                <p className="hero-small reveal" style={{ '--d': '.3s', margin: 0 }}>
-                  Baseado no Brasil. Trabalhando no mundo todo.
-                </p>
-                <div className="hero-meta hero-small reveal" style={{ '--d': '.4s' }}>
-                  <div><b>Desenvolvedor :</b><a href="mailto:seuemail@dominio.com">seuemail@dominio.com</a></div>
-                  <div><b>WhatsApp :</b><a href="#contato">+55 (00) 00000-0000</a></div>
-                </div>
-                <div className="hero-socials reveal" style={{ '--d': '.5s' }}>
-                  {socialItems.map(s => (
-                    <a key={s.label} href={s.link} target="_blank" rel="noopener noreferrer">{s.label.toUpperCase()}</a>
-                  ))}
+              {/* Linha central: VVVINI · bloco · / · bloco */}
+              <div className="hero-row">
+                <h1 data-lines>VVVINI<sup>™</sup></h1>
+                <div className="hero-tags">
+                  <p className="hero-tag" data-lines>Sites &amp; landing pages<br />Interfaces digitais</p>
+                  <span className="hero-slash reveal" style={{ '--d': '.4s' }} aria-hidden="true">/</span>
+                  <p className="hero-tag" data-lines>Design com intenção<br />Código que converte</p>
                 </div>
               </div>
 
-              <div className="hero-right hero-small reveal" style={{ '--d': '.45s' }}>
-                <span className="hero-dot" aria-hidden="true" />
-                {['Sou desenvolvedor front-end', 'e crio sites, landing pages', 'e interfaces interativas,',
-                  'com foco em performance', 'e nos detalhes que fazem diferença.'].map(line => (
-                  <span key={line} className="hero-line">{line} </span>
-                ))}
+              <div className="hero-cta-wrap">
+                <a className="hero-cta reveal" style={{ '--d': '.7s' }} href="#contato">Começar um projeto</a>
               </div>
 
-              <a className="hero-scroll reveal" style={{ '--d': '.7s' }} href="#sobre">Role ↓</a>
-
-              <div className="hero-carousel">
-                {revealed && <CircularCarousel
-                  gap={20}
-                  cardWidth={256}
-                  momentum={0.59}
-                  innerShade={0.56}
-                  fadeColor="#0c0d12"
-                />}
-              </div>
+              <span className="hero-plus hero-plus--l" aria-hidden="true" />
+              <span className="hero-plus hero-plus--r" aria-hidden="true" />
             </section>
               {/* Sobre: fundo branco + logo 3D prateada */}
               <section className="about stack" id="sobre" aria-labelledby="about-title">
@@ -1040,12 +1212,12 @@
                 <p className="about-label">(02) — Sobre</p>
                 <h2 id="about-title" data-lines>Transformo ideias em experiências digitais.</h2>
                 <div className="about-grid">
-                  <p>
+                  <p data-lines>
                     Sou desenvolvedor front-end e crio sites rápidos, acessíveis e com identidade própria.
                     Cuido de cada etapa, do layout ao deploy, para que o resultado seja tão bom de usar
                     quanto de ver.
                   </p>
-                  <p>
+                  <p data-lines>
                     Trabalho com marcas, agências e profissionais que querem se destacar na web, unindo
                     design cuidadoso, animações sutis e código limpo, fácil de manter e de evoluir.
                   </p>
@@ -1059,11 +1231,12 @@
                   {['React', 'Next.js', 'TypeScript', 'GSAP', 'Three.js', 'Tailwind', 'Figma'].map(t => <li key={t}>{t}</li>)}
                 </ul>
                 </div>
-                {/* Canvas da logo 3D é criado por about-logo.js */}
+                {/* Logo 3D metálica (canvas criado por logo3d.js) */}
                 <div className="about-logo" id="about-logo" aria-hidden="true" />
               </section>
 
             <Projects />
+            <Contact />
           </main>
         </>
       );

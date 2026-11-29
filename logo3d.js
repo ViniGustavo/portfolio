@@ -1,13 +1,15 @@
 /**
- * Logo 3D prateada da seção Sobre (three.js).
- * Espera o React criar #about-logo, monta um canvas transparente sobre o fundo
- * branco e gira a espiral devagar, inclinando com o mouse.
- * Só renderiza enquanto a seção está visível; sem animação com prefers-reduced-motion.
+ * Logo 3D prateada (three.js), usada no Sobre (#about-logo).
+ * Espera o React criar cada container, monta um canvas transparente e gira a
+ * espiral devagar, inclinando com o mouse. O modelo é carregado uma vez só.
+ * Cada logo só renderiza enquanto está na tela; sem animação com prefers-reduced-motion.
  */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const waitFor = selector =>
   new Promise(resolve => {
@@ -20,44 +22,8 @@ const waitFor = selector =>
     mo.observe(document.body, { childList: true, subtree: true });
   });
 
-const host = await waitFor('#about-logo');
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
-} catch (err) {
-  console.warn('Logo 3D indisponível (sem WebGL).', err);
-}
-
-if (renderer) {
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setClearColor(0x000000, 0);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  host.appendChild(renderer.domElement);
-
-  const scene = new THREE.Scene();
-  // Ambiente de estúdio: é o que o cromo reflete
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environment = envTex;
-
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
-  camera.position.set(0, 0, 6);
-
-  // Um toque roxo nos reflexos, combinando com a paleta
-  const violet = new THREE.PointLight(0x7c64b0, 18, 12);
-  violet.position.set(-2.5, -1.5, 2.5);
-  scene.add(violet);
-
-  const tilt = new THREE.Group();
-  const spin = new THREE.Group();
-  tilt.add(spin);
-  scene.add(tilt);
-
-  const gltf = await new GLTFLoader().loadAsync('vini-logo-prata.glb');
+// Modelo carregado uma vez; cada logo usa um clone (geometria e material compartilhados)
+const modelPromise = new GLTFLoader().loadAsync('vini-logo-prata.glb').then(gltf => {
   gltf.scene.traverse(o => {
     if (!o.isMesh) return;
     // Usa as normais do modelo; se faltarem, calcula (lateral lisa, aresta viva)
@@ -74,9 +40,49 @@ if (renderer) {
     });
     src.dispose?.();
   });
-  gltf.scene.scale.setScalar(1.35);
-  spin.add(gltf.scene);
+  return gltf.scene;
+});
 
+async function mountLogo(selector, { scale = 1.35, exposure = 1.05 } = {}) {
+  const host = await waitFor(selector);
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+  } catch (err) {
+    console.warn('Logo 3D indisponível (sem WebGL).', err);
+    return;
+  }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = exposure;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  host.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  // Ambiente de estúdio: é o que o metal reflete
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+  camera.position.set(0, 0, 6);
+
+  // Um toque roxo nos reflexos, combinando com a paleta
+  const violet = new THREE.PointLight(0x7c64b0, 18, 12);
+  violet.position.set(-2.5, -1.5, 2.5);
+  scene.add(violet);
+
+  const tilt = new THREE.Group();
+  const spin = new THREE.Group();
+  tilt.add(spin);
+  scene.add(tilt);
+
+  const model = (await modelPromise).clone();
+  model.scale.setScalar(scale);
+  spin.add(model);
+
+  let running = false;
   const resize = () => {
     const w = host.clientWidth || 1;
     const h = host.clientHeight || 1;
@@ -84,8 +90,6 @@ if (renderer) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
   };
-  resize();
-  new ResizeObserver(() => { resize(); if (!running) draw(performance.now()); }).observe(host);
 
   const mouse = { x: 0, y: 0 };
   addEventListener('pointermove', e => {
@@ -101,16 +105,18 @@ if (renderer) {
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     const ease = 1 - Math.exp(-dt * 3);
-    spin.rotation.z = reduced ? 0 : -t * 0.25;                 // gira como um redemoinho
-    spin.rotation.y = reduced ? 0.35 : Math.sin(t * 0.6) * 0.35; // balança para mostrar o cromo
+    spin.rotation.z = reduced ? 0 : -t * 0.25;                   // gira como um redemoinho
+    spin.rotation.y = reduced ? 0.35 : Math.sin(t * 0.6) * 0.35; // balança para mostrar o metal
     tilt.rotation.x += (mouse.y * 0.35 - tilt.rotation.x) * ease;
     tilt.rotation.y += (mouse.x * 0.45 - tilt.rotation.y) * ease;
     renderer.render(scene, camera);
   };
 
-  // Só anima enquanto a seção está na tela
+  resize();
+  new ResizeObserver(() => { resize(); if (!running) draw(performance.now()); }).observe(host);
+
+  // Só anima enquanto está na tela
   let raf = 0;
-  let running = false;
   const loop = now => { draw(now); raf = requestAnimationFrame(loop); };
   const play = () => { if (!running && !reduced) { running = true; last = performance.now(); raf = requestAnimationFrame(loop); } };
   const stop = () => { running = false; cancelAnimationFrame(raf); };
@@ -119,3 +125,5 @@ if (renderer) {
 
   draw(performance.now()); // primeiro quadro (e único, com movimento reduzido)
 }
+
+mountLogo('#about-logo');

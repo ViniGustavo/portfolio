@@ -183,7 +183,9 @@ const DepthCarousel = ({
     const ro = new ResizeObserver(entries => {
       const w = entries[0].contentRect.width;
       const cfg = cfgRef.current;
-      const needed = cfg.cardWidth + Math.abs(cfg.spread) * 2 + 120;
+      // Ajuste: os cards de trás só vão para UM lado (e encolhem com a profundidade),
+      // então não reserva o espaçamento dos dois lados — os cards ficam maiores.
+      const needed = cfg.cardWidth + Math.abs(cfg.spread) * 0.8 + 40;
       scaleRef.current = clamp(w / needed, 0.4, 1);
       layout(posRef.current);
     });
