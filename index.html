@@ -10,6 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@700;800&family=Antonio:wght@300;400;600&family=Martian+Mono:wdth,wght@87.5..112.5,300..700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="depthcarousel.css" />
+  <link rel="stylesheet" href="specularbutton.css" />
 
   <style>
     /* ---------- Base da página ---------- */
@@ -136,14 +137,12 @@
     .hero-slash { font-size: clamp(2rem, 4vw, 3.6rem); font-weight: 300; line-height: 1; }
     /* Botão em pílula */
     .hero-cta-wrap { position: absolute; left: 0; right: 0; bottom: 15%; display: flex; justify-content: center; }
-    .hero-cta {
-      padding: 1.1rem 1.9rem; border-radius: 999px;
-      background: rgba(255, 255, 255, .1); color: #fff !important;
-      border: 1px solid rgba(255, 255, 255, .22);
-      font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
-      transition: background-color .3s ease, transform .3s ease;
+    /* Botões com brilho especular (SpecularButton, React Bits) */
+    .hero a.specular-button { color: var(--sb-text-color); }
+    .hero-cta, .contact-cta {
+      padding: 1.1rem 1.9rem !important;
+      font-size: 12px !important; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
     }
-    .hero-cta:hover { background: #fff; color: #000 !important; }
     /* Marcas "+" nos cantos de baixo */
     .hero-plus { position: absolute; bottom: 2.5rem; width: 14px; height: 14px; opacity: .5; color: #fff; }
     .hero-plus::before, .hero-plus::after { content: ""; position: absolute; background: currentColor; }
@@ -171,7 +170,7 @@
       .about-grid { grid-template-columns: 1fr; gap: 1.75rem; }
       .about-stats { grid-template-columns: repeat(3, 1fr); gap: 1rem; }
       .hero { --pad: 16px; height: 100svh; min-height: 560px; }
-      .hero-bg { background-position: 52% 35%; }
+      .hero-bg { background-position: 47% 35%; } /* cabeça no centro da tela */
       .hero-row { flex-direction: column; gap: 1.75rem; top: 40%; }
       .hero-tags { gap: 1.25rem; }
       .hero-tag { font-size: 11px; }
@@ -283,13 +282,7 @@
     .contact-links a { color: inherit; text-decoration: none; transition: opacity .25s ease; }
     .contact-links:hover a { opacity: .45; }
     .contact-links a:hover { opacity: 1; }
-    .contact-cta {
-      margin-top: 1rem; padding: .95rem 1.6rem; border-radius: 12px;
-      background: #0b0812; color: #fff; text-decoration: none;
-      font-size: 14px; font-weight: 600;
-      transition: background-color .3s ease, transform .3s ease;
-    }
-    .contact-cta:hover { background: var(--plum-600); transform: translateY(-2px); }
+    .contact-cta { margin-top: 1rem; }
     .contact-foot {
       position: absolute; left: 0; right: 0; bottom: 2.25rem; margin: 0;
       text-align: center; font-size: 13px; color: rgba(11, 8, 18, .65);
@@ -377,7 +370,7 @@
     .sm-panel-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .5rem; }
     .sm-panel-itemWrap { position: relative; overflow: hidden; line-height: 1; }
     .sm-panel-item {
-      position: relative; color: #f4f1fa; font-weight: 600; font-size: 1.15rem;
+      position: relative; color: #f4f1fa; font-weight: 600; font-size: .95rem;
       cursor: pointer; line-height: 1.05; letter-spacing: -1px; text-transform: uppercase;
       transition: color .25s; display: inline-block; text-decoration: none; padding-right: 1.4em;
     }
@@ -413,7 +406,7 @@
       .staggered-menu-panel, .sm-prelayers { width: min(78vw, 270px); }
       .staggered-menu-header { padding: 1.5em 16px; }
       .staggered-menu-panel { padding: 5em 20px 1.5em; }
-      .sm-panel-item { font-size: 1.1rem; }
+      .sm-panel-item { font-size: .9rem; }
     }
     /* =========================================================
        TEMAS — escuro é o padrão; o claro é ativado por html[data-theme="light"]
@@ -449,8 +442,6 @@
     /* Início: foto branca, texto escuro */
     html[data-theme="light"] .hero { background: #fff; color: #0b0812; }
     html[data-theme="light"] .hero-bg { background-color: #fff; background-image: url('hero-bg-light.webp'); filter: blur(14px) brightness(1.02); }
-    html[data-theme="light"] .hero-cta { background: rgba(11, 8, 18, .06); border-color: rgba(11, 8, 18, .22); color: #0b0812 !important; }
-    html[data-theme="light"] .hero-cta:hover { background: #0b0812; color: #fff !important; }
     html[data-theme="light"] .hero-plus { color: #0b0812; }
 
     /* Sobre: preto */
@@ -478,8 +469,6 @@
 
     /* Contato: preto */
     html[data-theme="light"] .contact { background: #000; color: #f4f1fa; }
-    html[data-theme="light"] .contact-cta { background: #f4f1fa; color: #0b0812; }
-    html[data-theme="light"] .contact-cta:hover { background: var(--mauve-300); color: #0b0812; }
     html[data-theme="light"] .contact-foot { color: rgba(244, 241, 250, .6); }
 
     @media (max-width: 640px) {
@@ -509,6 +498,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.24.7/babel.min.js"></script>
 
   <script type="text/babel" data-presets="react" src="depthcarousel.jsx"></script>
+  <script type="text/babel" data-presets="react" src="specularbutton.jsx"></script>
   <script type="text/babel" data-presets="react">
     const { useCallback, useEffect, useLayoutEffect, useRef, useState } = React;
 
@@ -1090,8 +1080,12 @@
       }, []);
     }
 
+    // Cores do SpecularButton conforme o fundo atrás dele
+    const SPEC_ON_DARK = { textColor: '#f5f5f5', lineColor: '#ffffff', baseColor: '#525252', tint: '#ffffff', tintOpacity: 0.06 };
+    const SPEC_ON_LIGHT = { textColor: '#0b0812', lineColor: '#0b0812', baseColor: '#b9b6c0', tint: '#0b0812', tintOpacity: 0.04 };
+
     // ---------- Contato (último): disposição de rodapé centralizado, fundo branco ----------
-    function Contact() {
+    function Contact({ theme }) {
       const links = [
         { label: 'E-mail', href: 'mailto:seuemail@dominio.com' },
         { label: 'WhatsApp', href: 'https://wa.me/5500000000000', external: true },
@@ -1125,7 +1119,8 @@
             </ul>
 
             {/* Botão */}
-            <a className="contact-cta" href="https://wa.me/5500000000000" {...ext}>Solicitar orçamento</a>
+            <SpecularButton className="contact-cta" href="https://wa.me/5500000000000" {...ext} size="sm" radius={24}
+              {...(theme === 'light' ? SPEC_ON_DARK : SPEC_ON_LIGHT)}>Solicitar orçamento</SpecularButton>
           </div>
 
           {/* Linha final */}
@@ -1199,8 +1194,9 @@
                 </div>
               </div>
 
-              <div className="hero-cta-wrap">
-                <a className="hero-cta reveal" style={{ '--d': '.7s' }} href="#contato">Começar um projeto</a>
+              <div className="hero-cta-wrap reveal" style={{ '--d': '.7s' }}>
+                <SpecularButton className="hero-cta" href="#contato" size="sm" radius={24}
+                  {...(theme === 'light' ? SPEC_ON_LIGHT : SPEC_ON_DARK)}>Começar um projeto</SpecularButton>
               </div>
 
               <span className="hero-plus hero-plus--l" aria-hidden="true" />
@@ -1236,7 +1232,7 @@
               </section>
 
             <Projects />
-            <Contact />
+            <Contact theme={theme} />
           </main>
         </>
       );
