@@ -1,0 +1,72 @@
+/* SqueezeCarousel — baseado no "carousel-squeeze" (21st.dev), CSS puro no lugar do Tailwind.
+   Cores por variáveis: --sq-fg (texto), --sq-muted (texto secundário),
+   --sq-fill / --sq-on-fill (setas e botão), --sq-card (fundo do card sem imagem). */
+.sq {
+  --sq-fg: currentColor;
+  --sq-muted: color-mix(in srgb, currentColor 55%, transparent);
+  --sq-fill: currentColor;
+  --sq-on-fill: #fff;
+  --sq-card: color-mix(in srgb, currentColor 8%, transparent);
+  container-type: inline-size;
+  display: flex; flex-direction: column; width: 100%;
+}
+
+.sq-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.25rem; }
+.sq-header { min-width: 0; }
+.sq-arrows { display: flex; gap: .5rem; flex: none; }
+.sq-arrow {
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 6px; cursor: pointer;
+  background: var(--sq-fill); color: var(--sq-on-fill);
+  transition: opacity .2s ease;
+}
+.sq-arrow:hover { opacity: .85; }
+.sq-arrow:focus-visible, .sq-action:focus-visible, .sq-card:focus-visible {
+  outline: 2px solid var(--sq-fill); outline-offset: 2px;
+}
+
+.sq-viewport { width: 100%; overflow: hidden; height: var(--sq-h); }
+.sq-strip { display: flex; height: 100%; width: max-content; }
+.sq-card {
+  position: relative; isolation: isolate; flex: none; height: 100%;
+  margin: 0; padding: 0; border: 0; overflow: hidden; cursor: pointer;
+  background: var(--sq-card);
+  transition-property: width, margin-left;
+  transition-timing-function: var(--sq-ease);
+}
+.sq-img {
+  position: absolute; top: 0; bottom: 0; left: 50%; height: 100%; max-width: none;
+  transform: translateX(-50%); object-fit: cover; object-position: top center;
+  user-select: none;
+}
+.sq-overlay {
+  position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none;
+  display: flex; align-items: flex-end; padding: 4rem 1rem 1rem;
+  background-image: linear-gradient(to top, rgb(0 0 0 / .6), transparent);
+  transition: opacity var(--sq-ms) var(--sq-ease);
+}
+
+.sq-panel { display: grid; margin-top: 1.5rem; }
+.sq-copy {
+  grid-column: 1; grid-row: 1;
+  display: flex; flex-direction: column; gap: 1rem;
+  transition: opacity var(--sq-ms) var(--sq-ease), visibility var(--sq-ms);
+}
+.sq-text { margin: 0; max-width: 46rem; font-size: 15px; line-height: 1.6; text-wrap: balance; }
+.sq-title { color: var(--sq-fg); }
+.sq-desc { color: var(--sq-muted); }
+.sq-action {
+  display: inline-flex; flex: none; align-items: center; gap: .5rem; align-self: flex-start;
+  padding: .6rem 1rem; border: 0; border-radius: 6px; cursor: pointer;
+  background: var(--sq-fill); color: var(--sq-on-fill); text-decoration: none;
+  font-size: 13px; font-weight: 500; transition: opacity .2s ease;
+}
+.sq-action:hover { opacity: .85; }
+.sq-action svg { transition: transform .2s ease; }
+.sq-action:hover svg { transform: translateX(2px); }
+
+@container (min-width: 36rem) {
+  .sq-copy { flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 2.5rem; }
+  .sq-panel { margin-top: 1.75rem; }
+  .sq-text { font-size: 17px; }
+}
